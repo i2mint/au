@@ -38,6 +38,7 @@ except ImportError:
 
 
 from au.base import (
+    ComputationCancelledError,
     ComputationStatus,
     ComputationHandle,
     ComputationResult,
@@ -56,6 +57,16 @@ from au.api import (
     _get_default_store,
 )
 from au.config import get_global_config, setting_error
+
+#: How long a request with ``wait=true`` and no ``timeout`` is held. Not without limit:
+#: it holds a thread of the server, and the task may never end, or not exist (a store
+#: such as ``FileSystemStore`` shows an unknown id as pending).
+_DFLT_WAIT_SECONDS = 30.0
+
+
+def _wait_seconds(timeout: Optional[float]) -> float:
+    return _DFLT_WAIT_SECONDS if timeout is None else timeout
+
 
 # Pydantic models for API
 
@@ -161,8 +172,7 @@ def mk_http_interface(
         ImportError: If FastAPI is not installed
 
     Example::
-        @async_compute
-        def my_func(n: int) -> int:
+        def my_func(n: int) -> int:  # a plain function: the interface launches it
             return n * 2
 
         app = mk_http_interface([my_func])
@@ -261,8 +271,8 @@ def mk_http_interface(
     ):
         """Get the result of a task.
 
-        If wait=true, blocks until task completes or timeout.
-        Otherwise, returns current status immediately.
+        If wait=true, answers when the task ends, or with its current status after
+        `timeout` seconds (30 if not given). Otherwise, answers at once.
         """
         if task_id not in _store:  # else a handle waits on it as PENDING
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
@@ -272,7 +282,7 @@ def mk_http_interface(
             if wait:
                 # Block until result is ready
                 try:
-                    result_value = handle.get_result(timeout=timeout)
+                    result_value = handle.get_result(timeout=_wait_seconds(timeout))
                     status = ComputationStatus.COMPLETED
                     error = None
                 except TimeoutError:
@@ -280,6 +290,10 @@ def mk_http_interface(
                     status = handle.get_status()
                     result_value = None
                     error = "Timeout while waiting for result"
+                except ComputationCancelledError as e:
+                    status = ComputationStatus.CANCELLED
+                    result_value = None
+                    error = str(e)
                 except Exception as e:
                     status = ComputationStatus.FAILED
                     result_value = None
@@ -483,7 +497,9 @@ def mk_flask_interface(
 
         try:
             if wait:
-                result_value = get_result(task_id, timeout=timeout, store=_store)
+                result_value = get_result(
+                    task_id, timeout=_wait_seconds(timeout), store=_store
+                )
                 return jsonify(
                     {"task_id": task_id, "status": "completed", "result": result_value}
                 )

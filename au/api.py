@@ -454,14 +454,18 @@ def async_task(
 ):
     """Context manager for async task execution.
 
-    The task is submitted on enter and result retrieved on exit.
+    The task is submitted on enter and its result retrieved on exit, as
+    ``handle.result`` (or ``handle.error``, if it failed or the timeout passed).
 
     Args:
         func: Function to execute
         *args: Positional arguments
         backend: Optional backend
         store: Optional store
-        timeout: Optional timeout for getting result
+        timeout: Seconds to wait for the result on exit. None: until the task ends, so
+            give one where its outcome may be missing (a worker that is killed, a
+            result that the disk refuses, a record that has expired). When the body of
+            the ``with`` raises, the exit waits only if a timeout is given.
         **kwargs: Keyword arguments
 
     Yields:
@@ -481,17 +485,19 @@ def async_task(
     task_id = submit_task(func, *args, backend=backend, store=store, **kwargs)
     handle = ComputationHandle(task_id, store, backend)
 
+    def attach_outcome(timeout):
+        """Put the result, or the error, on the handle for convenience."""
+        try:
+            handle.result = handle.get_result(timeout=timeout)
+        except Exception as e:
+            handle.error = e
+
     try:
         yield handle
-    finally:
-        # Wait for result on exit (blocks until complete or timeout)
-        try:
-            result = handle.get_result(timeout=timeout)
-            # Attach result to handle for convenience
-            handle.result = result
-        except Exception as e:
-            # Attach error to handle
-            handle.error = e
+    except BaseException:
+        attach_outcome(timeout)
+        raise
+    attach_outcome(math.inf if timeout is None else timeout)
 
 
 def get_handle(
