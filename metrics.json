@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 3.839198112487793,
-  "commit_message": "Merge febe5670879f397be5856afd9796c5d70d5cde5c into a390d503913149c2edb3ac743162c1b3253aec1c",
-  "commit_sha": "eabb13180aeba615d8266fa0cfa93655146d6ea0",
+  "collection_duration_seconds": 6.141677141189575,
+  "commit_message": "Merge 53f2b3f5b49d43bbb2f9c3c9a471ac10cc782eed into a390d503913149c2edb3ac743162c1b3253aec1c",
+  "commit_sha": "370d85718304300ccdb29c83c97704aea85f0dc9",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,23 +11,23 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 36413,
-      "comment_lines_ratio": 0.06578312687094309,
-      "docs_lines": 43879,
-      "empty_lines": 72367,
-      "empty_lines_ratio": 0.13073703189161945,
+      "comment_lines": 36414,
+      "comment_lines_ratio": 0.06578707275167882,
+      "docs_lines": 43877,
+      "empty_lines": 72364,
+      "empty_lines_ratio": 0.13073586347565458,
       "files_analyzed": 1352,
-      "function_lines": 333212,
-      "function_lines_ratio": 0.6019753184555156,
-      "mean_lines_per_function": 16.035226179018288,
+      "function_lines": 333189,
+      "function_lines_ratio": 0.6019533416559322,
+      "mean_lines_per_function": 16.03489099571683,
       "num_classes": 3058,
-      "num_functions": 20780,
+      "num_functions": 20779,
       "pypi_version": "0.1.22",
-      "total_lines": 553531
+      "total_lines": 553513
     },
     "wily": {
       "cyclomatic_avg": 0.0,
-      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
+      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
       "files_analyzed": 0,
       "maintainability_index": 0.0,
       "total_loc": 0
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T15:36:27.439137Z",
+  "timestamp": "2026-12-23T15:36:30.773520Z",
   "workflow_status": {}
 }
