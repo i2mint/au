@@ -12,6 +12,7 @@ import math
 from numbers import Real
 from typing import Any, Callable, Optional, TypeVar
 from contextlib import contextmanager, suppress
+from collections.abc import Mapping
 
 from au.base import (
     ComputationBackend,
@@ -274,6 +275,36 @@ def submit_task(
         >>> task_id = submit_task(my_func, 5, key="my-job")  # doctest: +SKIP
         >>> same_id = submit_task(my_func, 5, key="my-job")  # doctest: +SKIP
     """
+    return _submit(
+        func,
+        args,
+        kwargs,
+        key=key,
+        backend=backend,
+        store=store,
+        retry_policy=retry_policy,
+    )
+
+
+def _submit(
+    func: Callable,
+    args: tuple,
+    kwargs: dict,
+    *,
+    key: Optional[str] = None,
+    backend: Optional[ComputationBackend] = None,
+    store: Optional[ComputationStore] = None,
+    retry_policy: Optional[RetryPolicy] = None,
+) -> str:
+    """:func:`submit_task` with the function's arguments passed as data.
+
+    ``args`` and ``kwargs`` all go to ``func``: none of their names is taken as one
+    of au's own parameters (``key``, ``backend``, ``store``, ``retry_policy``). The
+    HTTP routes, :func:`submit_many` and workflows call this with arguments held as data.
+    """
+    if not isinstance(kwargs, Mapping):
+        raise TypeError(f"kwargs must be a mapping, not {type(kwargs).__name__}")
+    args, kwargs = tuple(args), dict(kwargs)
     backend = backend if backend is not None else _get_default_backend()
     store = store if store is not None else _get_default_store()
     config = get_global_config()
@@ -515,7 +546,7 @@ def submit_many(
 
     task_ids = []
     for func, args, kwargs in tasks:
-        task_id = submit_task(func, *args, backend=backend, store=store, **kwargs)
+        task_id = _submit(func, args, kwargs, backend=backend, store=store)
         task_ids.append(task_id)
 
     return task_ids
