@@ -462,10 +462,10 @@ def async_task(
         *args: Positional arguments
         backend: Optional backend
         store: Optional store
-        timeout: Seconds to wait for the result on exit. None: until the task ends,
-            so give one where an outcome may never be recorded (a worker that is
-            killed, a result that the disk refuses). When the
-            body of the ``with`` raises, the exit waits only if a timeout is given.
+        timeout: Seconds to wait for the result on exit. None: until the task ends, so
+            give one where its outcome may be missing (a worker that is killed, a
+            result that the disk refuses, a record that has expired). When the body of
+            the ``with`` raises, the exit waits only if a timeout is given.
         **kwargs: Keyword arguments
 
     Yields:
