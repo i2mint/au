@@ -226,7 +226,7 @@ curl -X POST http://localhost:8000/tasks \
 # Get status
 curl http://localhost:8000/tasks/{task_id}/status
 
-# Get result (wait for completion; without a timeout, until a started task ends)
+# Get result (wait for completion, for at most `timeout` seconds; 30 if not given)
 curl "http://localhost:8000/tasks/{task_id}/result?wait=true&timeout=30"
 
 # List all tasks

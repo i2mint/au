@@ -55,9 +55,18 @@ from au.api import (
     cancel_task,
     _get_default_backend,
     _get_default_store,
-    _wait_for_result,
 )
 from au.config import get_global_config, setting_error
+
+#: How long a request with ``wait=true`` and no ``timeout`` is held. Not without limit:
+#: it holds a thread of the server, and the task may never end, or not exist (a store
+#: such as ``FileSystemStore`` shows an unknown id as pending).
+_DFLT_WAIT_SECONDS = 30.0
+
+
+def _wait_seconds(timeout: Optional[float]) -> float:
+    return _DFLT_WAIT_SECONDS if timeout is None else timeout
+
 
 # Pydantic models for API
 
@@ -262,9 +271,8 @@ def mk_http_interface(
     ):
         """Get the result of a task.
 
-        If wait=true, blocks until the task ends, or for `timeout` seconds if given.
-        Without a timeout, a task still pending after 30 seconds is reported as such.
-        Otherwise, returns current status immediately.
+        If wait=true, answers when the task ends, or with its current status after
+        `timeout` seconds (30 if not given). Otherwise, answers at once.
         """
         if task_id not in _store:  # else a handle waits on it as PENDING
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
@@ -274,7 +282,7 @@ def mk_http_interface(
             if wait:
                 # Block until result is ready
                 try:
-                    result_value = _wait_for_result(handle, timeout)
+                    result_value = handle.get_result(timeout=_wait_seconds(timeout))
                     status = ComputationStatus.COMPLETED
                     error = None
                 except TimeoutError:
@@ -489,8 +497,8 @@ def mk_flask_interface(
 
         try:
             if wait:
-                result_value = _wait_for_result(
-                    ComputationHandle(task_id, _store), timeout
+                result_value = get_result(
+                    task_id, timeout=_wait_seconds(timeout), store=_store
                 )
                 return jsonify(
                     {"task_id": task_id, "status": "completed", "result": result_value}

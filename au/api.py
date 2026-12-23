@@ -443,29 +443,6 @@ def cancel_task(
     return handle.cancel()
 
 
-#: How long :func:`_wait_for_result` waits, without a timeout, on a task that the
-#: store has no record of: it may be queued, or it may not exist.
-_UNRECORDED_WAIT_SECONDS = 30.0
-
-
-def _wait_for_result(handle: ComputationHandle, timeout: Optional[float]) -> Any:
-    """``handle.get_result``, waiting until the task ends when ``timeout`` is None (which
-    to ``get_result`` means not to wait).
-
-    For a task id that came from outside: a store such as ``FileSystemStore`` shows an
-    unknown id as PENDING, like a queued task, so a PENDING one is given up on
-    (``TimeoutError``) after ``_UNRECORDED_WAIT_SECONDS``.
-    """
-    if timeout is not None:
-        return handle.get_result(timeout=timeout)
-    while True:
-        try:
-            return handle.get_result(timeout=_UNRECORDED_WAIT_SECONDS)
-        except TimeoutError:
-            if handle.get_status() == ComputationStatus.PENDING:
-                raise
-
-
 @contextmanager
 def async_task(
     func: Callable,
@@ -486,7 +463,8 @@ def async_task(
         backend: Optional backend
         store: Optional store
         timeout: Seconds to wait for the result on exit. None: until the task ends,
-            so give one where a worker may die without recording an outcome. When the
+            so give one where an outcome may never be recorded (a worker that is
+            killed, a result that the disk refuses). When the
             body of the ``with`` raises, the exit waits only if a timeout is given.
         **kwargs: Keyword arguments
 
