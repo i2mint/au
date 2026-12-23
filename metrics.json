@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 4.599748849868774,
-  "commit_message": "async_task and wait=true wait until the task ends when given no timeout\n\nwait=true reports a cancelled task as cancelled (FastAPI). README: queue, HTTP and context-manager examples run as written.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "4cf66e957fce54a38183f4a74a6afa3969a83161",
+  "collection_duration_seconds": 6.783205270767212,
+  "commit_message": "Merge 4cf66e957fce54a38183f4a74a6afa3969a83161 into a390d503913149c2edb3ac743162c1b3253aec1c",
+  "commit_sha": "85432eb0e01e6f36ceacf7123eb0d5f08d97f966",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T15:26:18.391115Z",
+  "timestamp": "2026-12-23T15:26:20.512973Z",
   "workflow_status": {}
 }
