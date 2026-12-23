@@ -67,11 +67,11 @@ print(f"Result: {result}")  # 30
 ```python
 from au import async_task
 
-with async_task(expensive_task, 1000000) as handle:
+with async_task(my_function, 10, y=20) as handle:
     # Do other work while task runs
     print("Working...")
 
-# Result ready here
+# Result ready here: the exit waits for it (up to `timeout` seconds, if given)
 print(f"Result: {handle.result}")
 ```
 
@@ -127,13 +127,15 @@ set_global_config(config)
 
 ## 🔄 Backends
 
-### Thread Backend (Default)
+`@async_compute` runs each call in a process unless given a backend; `submit_task` (and the rest of the simple API) in a thread unless `AU_BACKEND` says otherwise.
+
+### Thread Backend
 
 ```python
-from au import async_compute
+from au import async_compute, ThreadBackend
 
 
-@async_compute  # Uses ThreadBackend by default
+@async_compute(backend=ThreadBackend())
 def io_bound_task(url):
     return requests.get(url).text
 ```
@@ -141,10 +143,10 @@ def io_bound_task(url):
 ### Process Backend
 
 ```python
-from au import async_compute, ProcessBackend
+from au import async_compute
 
 
-@async_compute(backend=ProcessBackend())
+@async_compute  # Uses ProcessBackend by default
 def cpu_bound_task(n):
     return sum(i * i for i in range(n))
 ```
@@ -152,28 +154,36 @@ def cpu_bound_task(n):
 ### Redis Queue Backend
 
 ```python
-from au import async_compute
+from au import submit_task
 from au.backends.rq_backend import RQBackend
+from redis import Redis
+from rq import Queue
 
-backend = RQBackend(redis_url="redis://localhost:6379")
+backend = RQBackend(rq_queue=Queue(connection=Redis.from_url("redis://localhost:6379")))
 
 
-@async_compute(backend=backend)
 def distributed_task(data):
     return process(data)
+
+
+task_id = submit_task(distributed_task, data, backend=backend)
 ```
+
+A queue backend pickles the function for its workers, so give it a plain function of an importable module, through `submit_task`. A function decorated with `@async_compute` does not work there: its name now means the wrapper, not the function to run. The workers must also see the result store (here, the same folder).
 
 ### Standard Library Queue Backend
 
 ```python
-from au import StdLibQueueBackend, async_compute
+from au import StdLibQueueBackend, submit_task
 
-backend = StdLibQueueBackend(max_workers=4, executor_type="thread")
+backend = StdLibQueueBackend(max_workers=4, use_processes=False)  # threads
 
 
-@async_compute(backend=backend)
 def task(x):
     return x * 2
+
+
+task_id = submit_task(task, 21, backend=backend)
 ```
 
 ## 🌐 HTTP Interface
@@ -181,11 +191,10 @@ def task(x):
 Create a REST API for your tasks with one line:
 
 ```python
-from au import async_compute
 from au.http import mk_http_interface
 
 
-@async_compute
+# A plain function, not one decorated with @async_compute
 def process_data(data: dict) -> dict:
     # Process data
     return {"result": data["value"] * 2}
@@ -216,8 +225,8 @@ curl -X POST http://localhost:8000/tasks \
 # Get status
 curl http://localhost:8000/tasks/{task_id}/status
 
-# Get result (wait for completion)
-curl http://localhost:8000/tasks/{task_id}/result?wait=true&timeout=30
+# Get result (wait for completion; without a timeout, until the task ends)
+curl "http://localhost:8000/tasks/{task_id}/result?wait=true&timeout=30"
 
 # List all tasks
 curl http://localhost:8000/tasks
@@ -420,12 +429,11 @@ def test_with_mock():
 
 ```python
 from flask import Flask, request, jsonify
-from au import async_compute, submit_task, get_status, get_result
+from au import submit_task, get_status, get_result
 
 app = Flask(__name__)
 
 
-@async_compute
 def process_upload(file_path):
     # Heavy processing
     return analyze_file(file_path)
@@ -434,8 +442,7 @@ def process_upload(file_path):
 @app.route("/upload", methods=["POST"])
 def upload():
     file_path = save_uploaded_file(request.files["file"])
-    handle = process_upload(file_path)
-    return jsonify({"task_id": handle.key})
+    return jsonify({"task_id": submit_task(process_upload, file_path)})
 
 
 @app.route("/status/<task_id>")
@@ -455,23 +462,24 @@ def result(task_id):
 ### Distributed Data Processing
 
 ```python
-from au import async_compute
+from au import get_result, submit_task
 from au.backends.rq_backend import RQBackend
+from redis import Redis
+from rq import Queue
 
-backend = RQBackend(redis_url="redis://queue:6379")
+backend = RQBackend(rq_queue=Queue(connection=Redis.from_url("redis://queue:6379")))
 
 
-@async_compute(backend=backend)
 def process_chunk(data_chunk):
     return [transform(item) for item in data_chunk]
 
 
 # Submit many tasks
 chunks = split_data(large_dataset, chunk_size=1000)
-handles = [process_chunk(chunk) for chunk in chunks]
+task_ids = [submit_task(process_chunk, chunk, backend=backend) for chunk in chunks]
 
 # Collect results
-results = [h.get_result() for h in handles]
+results = [get_result(task_id, timeout=3600) for task_id in task_ids]
 final_result = merge_results(results)
 ```
 

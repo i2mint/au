@@ -443,6 +443,12 @@ def cancel_task(
     return handle.cancel()
 
 
+def _wait_timeout(timeout: Optional[float]) -> float:
+    """The ``get_result`` timeout of a caller that waits: without one, no limit
+    (to ``get_result`` itself, None means not to wait)."""
+    return math.inf if timeout is None else timeout
+
+
 @contextmanager
 def async_task(
     func: Callable,
@@ -461,7 +467,7 @@ def async_task(
         *args: Positional arguments
         backend: Optional backend
         store: Optional store
-        timeout: Optional timeout for getting result
+        timeout: Seconds to wait for the result on exit (None: until it is ready)
         **kwargs: Keyword arguments
 
     Yields:
@@ -486,7 +492,7 @@ def async_task(
     finally:
         # Wait for result on exit (blocks until complete or timeout)
         try:
-            result = handle.get_result(timeout=timeout)
+            result = handle.get_result(timeout=_wait_timeout(timeout))
             # Attach result to handle for convenience
             handle.result = result
         except Exception as e:

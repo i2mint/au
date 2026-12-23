@@ -38,6 +38,7 @@ except ImportError:
 
 
 from au.base import (
+    ComputationCancelledError,
     ComputationStatus,
     ComputationHandle,
     ComputationResult,
@@ -54,6 +55,7 @@ from au.api import (
     cancel_task,
     _get_default_backend,
     _get_default_store,
+    _wait_timeout,
 )
 from au.config import get_global_config, setting_error
 
@@ -261,7 +263,7 @@ def mk_http_interface(
     ):
         """Get the result of a task.
 
-        If wait=true, blocks until task completes or timeout.
+        If wait=true, blocks until the task ends, or for `timeout` seconds if given.
         Otherwise, returns current status immediately.
         """
         if task_id not in _store:  # else a handle waits on it as PENDING
@@ -272,7 +274,7 @@ def mk_http_interface(
             if wait:
                 # Block until result is ready
                 try:
-                    result_value = handle.get_result(timeout=timeout)
+                    result_value = handle.get_result(timeout=_wait_timeout(timeout))
                     status = ComputationStatus.COMPLETED
                     error = None
                 except TimeoutError:
@@ -280,6 +282,10 @@ def mk_http_interface(
                     status = handle.get_status()
                     result_value = None
                     error = "Timeout while waiting for result"
+                except ComputationCancelledError as e:
+                    status = ComputationStatus.CANCELLED
+                    result_value = None
+                    error = str(e)
                 except Exception as e:
                     status = ComputationStatus.FAILED
                     result_value = None
@@ -483,7 +489,9 @@ def mk_flask_interface(
 
         try:
             if wait:
-                result_value = get_result(task_id, timeout=timeout, store=_store)
+                result_value = get_result(
+                    task_id, timeout=_wait_timeout(timeout), store=_store
+                )
                 return jsonify(
                     {"task_id": task_id, "status": "completed", "result": result_value}
                 )
