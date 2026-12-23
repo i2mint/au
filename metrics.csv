@@ -1,45 +1,36 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T15:26:02.477140Z
-commit_sha,a9d275b1274afd9b492c4a99f10b00bf17bee534
-commit_message,"x
-
-A result FileSystemStore cannot serialize ends its job as failed; ProcessBackend drops ended processes
-
-The write now raises for a value the format cannot hold (a date in JSON), so the job is recorded as FAILED with that error instead of staying RUNNING. Ended processes are forgotten at the next launch, so they no longer hold files open.
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+timestamp,2026-12-23T15:26:11.201301Z
+commit_sha,85432eb0e01e6f36ceacf7123eb0d5f08d97f966
+commit_message,Merge 4cf66e957fce54a38183f4a74a6afa3969a83161 into a390d503913149c2edb3ac743162c1b3253aec1c
 python_version,3.10
 metrics.umpyre_stats.num_functions,20779
 metrics.umpyre_stats.num_classes,3058
-metrics.umpyre_stats.total_lines,553512
-metrics.umpyre_stats.empty_lines,72364
+metrics.umpyre_stats.total_lines,553509
+metrics.umpyre_stats.empty_lines,72363
 metrics.umpyre_stats.comment_lines,36414
-metrics.umpyre_stats.docs_lines,43877
+metrics.umpyre_stats.docs_lines,43871
 metrics.umpyre_stats.function_lines,333188
-metrics.umpyre_stats.empty_lines_ratio,0.13073609966902253
-metrics.umpyre_stats.comment_lines_ratio,0.06578719160560205
-metrics.umpyre_stats.function_lines_ratio,0.6019526225267022
+metrics.umpyre_stats.empty_lines_ratio,0.13073500159888998
+metrics.umpyre_stats.comment_lines_ratio,0.06578754816994846
+metrics.umpyre_stats.function_lines_ratio,0.6019558850894927
 metrics.umpyre_stats.mean_lines_per_function,16.034842870205495
 metrics.umpyre_stats.files_analyzed,1352
 metrics.umpyre_stats.pypi_version,0.1.22
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T15:00:51Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T15:26:03Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51362880185
+metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51368142606
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
 metrics.wily.total_loc,0
 metrics.wily.files_analyzed,0
-metrics.wily.error,"wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...
-Try 'wily report --help' for help.
-
-Error: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.
+metrics.wily.error,"wily build failed: [31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'[0m
 "
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,5.213466644287109
+collection_duration_seconds,4.476623296737671
