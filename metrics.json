@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 4.2812066078186035,
-  "commit_message": "Merge 76dd2636f7c0f581c41f6286c91f3dc2a7429946 into a390d503913149c2edb3ac743162c1b3253aec1c",
-  "commit_sha": "28587c297bec26f8c6eb01b2abade0f69c282e0e",
+  "collection_duration_seconds": 5.652499675750732,
+  "commit_message": "HTTP wait=true: at most 30 seconds when no timeout is given\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "76dd2636f7c0f581c41f6286c91f3dc2a7429946",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T15:44:36.731661Z",
+  "timestamp": "2026-12-23T15:44:56.569061Z",
   "workflow_status": {}
 }
