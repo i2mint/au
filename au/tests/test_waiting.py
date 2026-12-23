@@ -5,8 +5,8 @@ import time
 
 import pytest
 
-from au import async_task
 from au.base import ComputationResult, ComputationStatus, FileSystemStore, ThreadBackend
+from au import api, async_task
 from au.testing import InMemoryStore
 
 
@@ -81,3 +81,30 @@ def test_wait_reports_a_cancelled_task_as_cancelled():
     )
     body = _fastapi_client(store).get("/tasks/k/result?wait=true").json()
     assert (body["status"], body["error"]) == ("cancelled", "changed my mind")
+
+
+@pytest.mark.parametrize(
+    "mk_client, status_code", [(_fastapi_client, 200), (_flask_client, 408)]
+)
+def test_wait_on_an_id_without_a_record_is_given_up_on(
+    tmp_path, monkeypatch, mk_client, status_code
+):
+    """A FileSystemStore shows an unknown id as PENDING, like a task still queued."""
+    monkeypatch.setattr(api, "_UNRECORDED_WAIT_SECONDS", 0.05)
+    response = mk_client(FileSystemStore(tmp_path)).get("/tasks/nope/result?wait=true")
+    assert response.status_code == status_code
+    if status_code == 200:
+        assert response.json()["status"] == "pending"
+
+
+def test_wait_goes_on_past_that_for_a_running_task(monkeypatch):
+    monkeypatch.setattr(api, "_UNRECORDED_WAIT_SECONDS", 0.05)
+    test_wait_without_a_timeout_answers_when_the_task_ends(_fastapi_client)
+
+
+def test_an_error_in_the_body_is_not_held_until_the_task_ends(tmp_path):
+    store, start = FileSystemStore(tmp_path), time.monotonic()
+    with pytest.raises(KeyError):
+        with async_task(_naps, 2, backend=ThreadBackend(store), store=store):
+            raise KeyError("mine")
+    assert time.monotonic() - start < 1

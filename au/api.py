@@ -443,10 +443,27 @@ def cancel_task(
     return handle.cancel()
 
 
-def _wait_timeout(timeout: Optional[float]) -> float:
-    """The ``get_result`` timeout of a caller that waits: without one, no limit
-    (to ``get_result`` itself, None means not to wait)."""
-    return math.inf if timeout is None else timeout
+#: How long :func:`_wait_for_result` waits, without a timeout, on a task that the
+#: store has no record of: it may be queued, or it may not exist.
+_UNRECORDED_WAIT_SECONDS = 30.0
+
+
+def _wait_for_result(handle: ComputationHandle, timeout: Optional[float]) -> Any:
+    """``handle.get_result``, waiting until the task ends when ``timeout`` is None (which
+    to ``get_result`` means not to wait).
+
+    For a task id that came from outside: a store such as ``FileSystemStore`` shows an
+    unknown id as PENDING, like a queued task, so a PENDING one is given up on
+    (``TimeoutError``) after ``_UNRECORDED_WAIT_SECONDS``.
+    """
+    if timeout is not None:
+        return handle.get_result(timeout=timeout)
+    while True:
+        try:
+            return handle.get_result(timeout=_UNRECORDED_WAIT_SECONDS)
+        except TimeoutError:
+            if handle.get_status() == ComputationStatus.PENDING:
+                raise
 
 
 @contextmanager
@@ -460,14 +477,17 @@ def async_task(
 ):
     """Context manager for async task execution.
 
-    The task is submitted on enter and result retrieved on exit.
+    The task is submitted on enter and its result retrieved on exit, as
+    ``handle.result`` (or ``handle.error``, if it failed or the timeout passed).
 
     Args:
         func: Function to execute
         *args: Positional arguments
         backend: Optional backend
         store: Optional store
-        timeout: Seconds to wait for the result on exit (None: until it is ready)
+        timeout: Seconds to wait for the result on exit. None: until the task ends,
+            so give one where a worker may die without recording an outcome. When the
+            body of the ``with`` raises, the exit waits only if a timeout is given.
         **kwargs: Keyword arguments
 
     Yields:
@@ -487,17 +507,19 @@ def async_task(
     task_id = submit_task(func, *args, backend=backend, store=store, **kwargs)
     handle = ComputationHandle(task_id, store, backend)
 
+    def attach_outcome(timeout):
+        """Put the result, or the error, on the handle for convenience."""
+        try:
+            handle.result = handle.get_result(timeout=timeout)
+        except Exception as e:
+            handle.error = e
+
     try:
         yield handle
-    finally:
-        # Wait for result on exit (blocks until complete or timeout)
-        try:
-            result = handle.get_result(timeout=_wait_timeout(timeout))
-            # Attach result to handle for convenience
-            handle.result = result
-        except Exception as e:
-            # Attach error to handle
-            handle.error = e
+    except BaseException:
+        attach_outcome(timeout)
+        raise
+    attach_outcome(math.inf if timeout is None else timeout)
 
 
 def get_handle(

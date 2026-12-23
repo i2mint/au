@@ -71,7 +71,8 @@ with async_task(my_function, 10, y=20) as handle:
     # Do other work while task runs
     print("Working...")
 
-# Result ready here: the exit waits for it (up to `timeout` seconds, if given)
+# The exit waits for the task to end (at most `timeout` seconds, if given).
+# A task that failed or timed out has handle.error instead of handle.result.
 print(f"Result: {handle.result}")
 ```
 
@@ -127,7 +128,7 @@ set_global_config(config)
 
 ## 🔄 Backends
 
-`@async_compute` runs each call in a process unless given a backend; `submit_task` (and the rest of the simple API) in a thread unless `AU_BACKEND` says otherwise.
+`@async_compute` runs each call in a process unless given a backend; `submit_task` (and the rest of the simple API) in a thread unless configured otherwise (`AU_BACKEND`, `au.toml`, `set_default_backend`).
 
 ### Thread Backend
 
@@ -225,7 +226,7 @@ curl -X POST http://localhost:8000/tasks \
 # Get status
 curl http://localhost:8000/tasks/{task_id}/status
 
-# Get result (wait for completion; without a timeout, until the task ends)
+# Get result (wait for completion; without a timeout, until a started task ends)
 curl "http://localhost:8000/tasks/{task_id}/result?wait=true&timeout=30"
 
 # List all tasks
@@ -267,7 +268,7 @@ from au.retry import (
 
 ## 🔗 Task Dependencies & Workflows
 
-Build complex workflows with dependencies:
+Build complex workflows with dependencies. `depends_on` gives the order only: a task is not handed the results of the tasks it depends on, so pass data on through something they share (a file, a database).
 
 ```python
 from au import TaskGraph
@@ -489,20 +490,21 @@ final_result = merge_results(results)
 from au import TaskGraph
 
 
+# Each step reads what the previous one saved (load and save are yours: files, a store...)
 def load_data():
-    return load_dataset()
+    save("raw", load_dataset())
 
 
-def preprocess(data):
-    return clean_and_transform(data)
+def preprocess():
+    save("clean", clean_and_transform(load("raw")))
 
 
-def train_model(data):
-    return fit_model(data)
+def train_model():
+    save("model", fit_model(load("clean")))
 
 
-def evaluate(model):
-    return compute_metrics(model)
+def evaluate():
+    return compute_metrics(load("model"))
 
 
 # Build pipeline

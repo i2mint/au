@@ -55,7 +55,7 @@ from au.api import (
     cancel_task,
     _get_default_backend,
     _get_default_store,
-    _wait_timeout,
+    _wait_for_result,
 )
 from au.config import get_global_config, setting_error
 
@@ -163,8 +163,7 @@ def mk_http_interface(
         ImportError: If FastAPI is not installed
 
     Example::
-        @async_compute
-        def my_func(n: int) -> int:
+        def my_func(n: int) -> int:  # a plain function: the interface launches it
             return n * 2
 
         app = mk_http_interface([my_func])
@@ -264,6 +263,7 @@ def mk_http_interface(
         """Get the result of a task.
 
         If wait=true, blocks until the task ends, or for `timeout` seconds if given.
+        Without a timeout, a task still pending after 30 seconds is reported as such.
         Otherwise, returns current status immediately.
         """
         if task_id not in _store:  # else a handle waits on it as PENDING
@@ -274,7 +274,7 @@ def mk_http_interface(
             if wait:
                 # Block until result is ready
                 try:
-                    result_value = handle.get_result(timeout=_wait_timeout(timeout))
+                    result_value = _wait_for_result(handle, timeout)
                     status = ComputationStatus.COMPLETED
                     error = None
                 except TimeoutError:
@@ -489,8 +489,8 @@ def mk_flask_interface(
 
         try:
             if wait:
-                result_value = get_result(
-                    task_id, timeout=_wait_timeout(timeout), store=_store
+                result_value = _wait_for_result(
+                    ComputationHandle(task_id, _store), timeout
                 )
                 return jsonify(
                     {"task_id": task_id, "status": "completed", "result": result_value}
