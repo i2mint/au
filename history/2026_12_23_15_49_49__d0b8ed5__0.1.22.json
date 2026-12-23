@@ -1,0 +1,47 @@
+{
+  "collection_duration_seconds": 6.854807615280151,
+  "commit_message": "Merge acf47581fdda515e1be6320759bee844d2e518ef into 30eebaa606f7a419ec250c90002a9d234432fb7b",
+  "commit_sha": "d0b8ed51f5988c514bab7a31d72068e443cd4685",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 36836,
+      "comment_lines_ratio": 0.06626169014439205,
+      "docs_lines": 44088,
+      "empty_lines": 72584,
+      "empty_lines_ratio": 0.13056625359541082,
+      "files_analyzed": 1343,
+      "function_lines": 335384,
+      "function_lines_ratio": 0.6032986938697683,
+      "mean_lines_per_function": 16.09250995633607,
+      "num_classes": 3049,
+      "num_functions": 20841,
+      "pypi_version": "0.1.22",
+      "total_lines": 555917
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T15:49:26Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51373152161",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T15:49:49.317183Z",
+  "workflow_status": {}
+}
