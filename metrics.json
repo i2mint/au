@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 5.652499675750732,
-  "commit_message": "HTTP wait=true: at most 30 seconds when no timeout is given\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "76dd2636f7c0f581c41f6286c91f3dc2a7429946",
+  "collection_duration_seconds": 5.111057281494141,
+  "commit_message": "Reword the warning of a failed compare-and-set\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "e56a5df740a40c7c0f9bf92c55f5684ede610a2b",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -12,22 +12,22 @@
     },
     "umpyre_stats": {
       "comment_lines": 36414,
-      "comment_lines_ratio": 0.06578659734028043,
-      "docs_lines": 43873,
-      "empty_lines": 72366,
-      "empty_lines_ratio": 0.13073853196920782,
+      "comment_lines_ratio": 0.06578707275167882,
+      "docs_lines": 43877,
+      "empty_lines": 72364,
+      "empty_lines_ratio": 0.13073586347565458,
       "files_analyzed": 1352,
-      "function_lines": 333197,
-      "function_lines_ratio": 0.6019634446638495,
-      "mean_lines_per_function": 16.034504331087586,
+      "function_lines": 333189,
+      "function_lines_ratio": 0.6019533416559322,
+      "mean_lines_per_function": 16.03489099571683,
       "num_classes": 3058,
-      "num_functions": 20780,
+      "num_functions": 20779,
       "pypi_version": "0.1.22",
-      "total_lines": 553517
+      "total_lines": 553513
     },
     "wily": {
       "cyclomatic_avg": 0.0,
-      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
+      "error": "wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...\nTry 'wily report --help' for help.\n\nError: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.\n",
       "files_analyzed": 0,
       "maintainability_index": 0.0,
       "total_loc": 0
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T15:44:56.569061Z",
+  "timestamp": "2026-12-23T15:45:02.522813Z",
   "workflow_status": {}
 }

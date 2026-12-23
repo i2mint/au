@@ -1,22 +1,22 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T15:44:56.569061Z
-commit_sha,76dd2636f7c0f581c41f6286c91f3dc2a7429946
-commit_message,"HTTP wait=true: at most 30 seconds when no timeout is given
+timestamp,2026-12-23T15:45:02.522813Z
+commit_sha,e56a5df740a40c7c0f9bf92c55f5684ede610a2b
+commit_message,"Reword the warning of a failed compare-and-set
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,20780
+metrics.umpyre_stats.num_functions,20779
 metrics.umpyre_stats.num_classes,3058
-metrics.umpyre_stats.total_lines,553517
-metrics.umpyre_stats.empty_lines,72366
+metrics.umpyre_stats.total_lines,553513
+metrics.umpyre_stats.empty_lines,72364
 metrics.umpyre_stats.comment_lines,36414
-metrics.umpyre_stats.docs_lines,43873
-metrics.umpyre_stats.function_lines,333197
-metrics.umpyre_stats.empty_lines_ratio,0.13073853196920782
-metrics.umpyre_stats.comment_lines_ratio,0.06578659734028043
-metrics.umpyre_stats.function_lines_ratio,0.6019634446638495
-metrics.umpyre_stats.mean_lines_per_function,16.034504331087586
+metrics.umpyre_stats.docs_lines,43877
+metrics.umpyre_stats.function_lines,333189
+metrics.umpyre_stats.empty_lines_ratio,0.13073586347565458
+metrics.umpyre_stats.comment_lines_ratio,0.06578707275167882
+metrics.umpyre_stats.function_lines_ratio,0.6019533416559322
+metrics.umpyre_stats.mean_lines_per_function,16.03489099571683
 metrics.umpyre_stats.files_analyzed,1352
 metrics.umpyre_stats.pypi_version,0.1.22
 metrics.workflow_status.last_run_status,success
@@ -28,11 +28,14 @@ metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
 metrics.wily.total_loc,0
 metrics.wily.files_analyzed,0
-metrics.wily.error,"wily build failed: [31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'[0m
+metrics.wily.error,"wily report failed: Usage: wily report [OPTIONS] FILE [METRICS]...
+Try 'wily report --help' for help.
+
+Error: Invalid value for '-f' / '--format': 'json' is not one of 'CONSOLE', 'HTML'.
 "
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,5.652499675750732
+collection_duration_seconds,5.111057281494141
