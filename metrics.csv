@@ -1,32 +1,26 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T14:57:38.060723Z
-commit_sha,4cd34eb014385b20dd3158691d5bfa7c331496c3
-commit_message,"HTTP routes pass a request's arguments to the function only (#46)
-
-POST /tasks (FastAPI and Flask), submit_many and TaskGraph.execute pass a task's args and kwargs to the function as data, through a private _submit that submit_task delegates to.
-
-Behaviour change: a key, store, backend or retry_policy among those kwargs now reaches the function instead of setting au's own parameter. submit_task(..., key=...) is unchanged.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+timestamp,2026-12-23T15:25:55.957995Z
+commit_sha,4e84161729048a453ea388afc79ce13e2db13496
+commit_message,Merge a9d275b1274afd9b492c4a99f10b00bf17bee534 into a390d503913149c2edb3ac743162c1b3253aec1c
 python_version,3.10
-metrics.umpyre_stats.num_functions,20838
+metrics.umpyre_stats.num_functions,20839
 metrics.umpyre_stats.num_classes,3049
-metrics.umpyre_stats.total_lines,555877
-metrics.umpyre_stats.empty_lines,72576
+metrics.umpyre_stats.total_lines,555894
+metrics.umpyre_stats.empty_lines,72579
 metrics.umpyre_stats.comment_lines,36836
-metrics.umpyre_stats.docs_lines,44076
-metrics.umpyre_stats.function_lines,335342
-metrics.umpyre_stats.empty_lines_ratio,0.13056125725655135
-metrics.umpyre_stats.comment_lines_ratio,0.0662664582272697
-metrics.umpyre_stats.function_lines_ratio,0.6032665499741849
-metrics.umpyre_stats.mean_lines_per_function,16.092811210288897
+metrics.umpyre_stats.docs_lines,44084
+metrics.umpyre_stats.function_lines,335358
+metrics.umpyre_stats.empty_lines_ratio,0.13056266122678065
+metrics.umpyre_stats.comment_lines_ratio,0.06626443170820336
+metrics.umpyre_stats.function_lines_ratio,0.6032768837224363
+metrics.umpyre_stats.mean_lines_per_function,16.092806756562215
 metrics.umpyre_stats.files_analyzed,1343
-metrics.umpyre_stats.pypi_version,0.1.21
+metrics.umpyre_stats.pypi_version,0.1.22
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T14:55:41Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T15:00:51Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51361623628
+metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51362880185
 metrics.workflow_status.total_runs_analyzed,10
 metrics.wily.cyclomatic_avg,0.0
 metrics.wily.maintainability_index,0.0
@@ -42,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,6.63504958152771
+collection_duration_seconds,7.455899238586426
