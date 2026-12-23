@@ -2305,7 +2305,8 @@ processes.</p>
 <dt class="sig sig-object py" id="au.async_task">
 <span class="sig-prename descclassname"><span class="pre">au.</span></span><span class="sig-name descname"><span class="pre">async_task</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/au/api.html#async_task"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#au.async_task" title="Link to this definition">#</a></dt>
 <dd><p>Context manager for async task execution.</p>
-<p>The task is submitted on enter and result retrieved on exit.</p>
+<p>The task is submitted on enter and its result retrieved on exit, as
+<code class="docutils literal notranslate"><span class="pre">handle.result</span></code> (or <code class="docutils literal notranslate"><span class="pre">handle.error</span></code>, if it failed or the timeout passed).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2313,7 +2314,10 @@ processes.</p>
 <li><p><strong>*args</strong> – Positional arguments</p></li>
 <li><p><strong>backend</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="au.base.html#au.base.ComputationBackend" title="au.base.ComputationBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComputationBackend</span></code></a>]</span>) – Optional backend</p></li>
 <li><p><strong>store</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference internal" href="au.base.html#au.base.ComputationStore" title="au.base.ComputationStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComputationStore</span></code></a>]</span>) – Optional store</p></li>
-<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – Optional timeout for getting result</p></li>
+<li><p><strong>timeout</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span>) – Seconds to wait for the result on exit. None: until the task ends, so
+give one where its outcome may be missing (a worker that is killed, a
+result that the disk refuses, a record that has expired). When the body of
+the <code class="docutils literal notranslate"><span class="pre">with</span></code> raises, the exit waits only if a timeout is given.</p></li>
 <li><p><strong>**kwargs</strong> – Keyword arguments</p></li>
 </ul>
 </dd>
@@ -2707,11 +2711,10 @@ while not is_ready(task_id):</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><p>&#64;async_compute
-def my_func(n: int) -&gt; int:</p>
-<blockquote>
-<div><p>return n * 2</p>
-</div></blockquote>
+<dt>Example::</dt><dd><dl class="simple">
+<dt>def my_func(n: int) -&gt; int:  # a plain function: the interface launches it</dt><dd><p>return n * 2</p>
+</dd>
+</dl>
 <p>app = mk_http_interface([my_func])
 # Run with: uvicorn main:app –reload</p>
 </dd>
@@ -2995,7 +2998,7 @@ result = get_result(task_id, timeout=10)</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=20522496"></script>
+      <script src="../_static/documentation_options.js?v=ebdbb45b"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,4 +1,4 @@
-> built 2026-12-23 15:50 UTC from 404046f (master) · au 0.1.23. Details: build_info.json
+> built 2026-12-23 15:54 UTC from 0af4aeb (master) · au 0.1.24. Details: build_info.json
 
 # index.html.md
 
@@ -71,11 +71,12 @@ print(f"Result: {result}")  # 30
 ```python
 from au import async_task
 
-with async_task(expensive_task, 1000000) as handle:
+with async_task(my_function, 10, y=20) as handle:
     # Do other work while task runs
     print("Working...")
 
-# Result ready here
+# The exit waits for the task to end (at most `timeout` seconds, if given).
+# A task that failed or timed out has handle.error instead of handle.result.
 print(f"Result: {handle.result}")
 ```
 
@@ -133,13 +134,15 @@ set_global_config(config)
 
 ## 🔄 Backends
 
-### Thread Backend (Default)
+`@async_compute` runs each call in a process unless given a backend; `submit_task` (and the rest of the simple API) in a thread unless configured otherwise (`AU_BACKEND`, `au.toml`, `set_default_backend`).
+
+### Thread Backend
 
 ```python
-from au import async_compute
+from au import async_compute, ThreadBackend
 
 
-@async_compute  # Uses ThreadBackend by default
+@async_compute(backend=ThreadBackend())
 def io_bound_task(url):
     return requests.get(url).text
 ```
@@ -147,10 +150,10 @@ def io_bound_task(url):
 ### Process Backend
 
 ```python
-from au import async_compute, ProcessBackend
+from au import async_compute
 
 
-@async_compute(backend=ProcessBackend())
+@async_compute  # Uses ProcessBackend by default
 def cpu_bound_task(n):
     return sum(i * i for i in range(n))
 ```
@@ -158,28 +161,36 @@ def cpu_bound_task(n):
 ### Redis Queue Backend
 
 ```python
-from au import async_compute
+from au import submit_task
 from au.backends.rq_backend import RQBackend
+from redis import Redis
+from rq import Queue
 
-backend = RQBackend(redis_url="redis://localhost:6379")
+backend = RQBackend(rq_queue=Queue(connection=Redis.from_url("redis://localhost:6379")))
 
 
-@async_compute(backend=backend)
 def distributed_task(data):
     return process(data)
+
+
+task_id = submit_task(distributed_task, data, backend=backend)
 ```
+
+A queue backend pickles the function for its workers, so give it a plain function of an importable module, through `submit_task`. A function decorated with `@async_compute` does not work there: its name now means the wrapper, not the function to run. The workers must also see the result store (here, the same folder).
 
 ### Standard Library Queue Backend
 
 ```python
-from au import StdLibQueueBackend, async_compute
+from au import StdLibQueueBackend, submit_task
 
-backend = StdLibQueueBackend(max_workers=4, executor_type="thread")
+backend = StdLibQueueBackend(max_workers=4, use_processes=False)  # threads
 
 
-@async_compute(backend=backend)
 def task(x):
     return x * 2
+
+
+task_id = submit_task(task, 21, backend=backend)
 ```
 
 ## 🌐 HTTP Interface
@@ -187,11 +198,10 @@ def task(x):
 Create a REST API for your tasks with one line:
 
 ```python
-from au import async_compute
 from au.http import mk_http_interface
 
 
-@async_compute
+# A plain function, not one decorated with @async_compute
 def process_data(data: dict) -> dict:
     # Process data
     return {"result": data["value"] * 2}
@@ -222,8 +232,8 @@ curl -X POST http://localhost:8000/tasks \
 # Get status
 curl http://localhost:8000/tasks/{task_id}/status
 
-# Get result (wait for completion)
-curl http://localhost:8000/tasks/{task_id}/result?wait=true&timeout=30
+# Get result (wait for completion, for at most `timeout` seconds; 30 if not given)
+curl "http://localhost:8000/tasks/{task_id}/result?wait=true&timeout=30"
 
 # List all tasks
 curl http://localhost:8000/tasks
@@ -264,7 +274,7 @@ from au.retry import (
 
 ## 🔗 Task Dependencies & Workflows
 
-Build complex workflows with dependencies:
+Build complex workflows with dependencies. `depends_on` gives the order only: a task is not handed the results of the tasks it depends on, so pass data on through something they share (a file, a database).
 
 ```python
 from au import TaskGraph
@@ -426,12 +436,11 @@ def test_with_mock():
 
 ```python
 from flask import Flask, request, jsonify
-from au import async_compute, submit_task, get_status, get_result
+from au import submit_task, get_status, get_result
 
 app = Flask(__name__)
 
 
-@async_compute
 def process_upload(file_path):
     # Heavy processing
     return analyze_file(file_path)
@@ -440,8 +449,7 @@ def process_upload(file_path):
 @app.route("/upload", methods=["POST"])
 def upload():
     file_path = save_uploaded_file(request.files["file"])
-    handle = process_upload(file_path)
-    return jsonify({"task_id": handle.key})
+    return jsonify({"task_id": submit_task(process_upload, file_path)})
 
 
 @app.route("/status/<task_id>")
@@ -461,23 +469,24 @@ def result(task_id):
 ### Distributed Data Processing
 
 ```python
-from au import async_compute
+from au import get_result, submit_task
 from au.backends.rq_backend import RQBackend
+from redis import Redis
+from rq import Queue
 
-backend = RQBackend(redis_url="redis://queue:6379")
+backend = RQBackend(rq_queue=Queue(connection=Redis.from_url("redis://queue:6379")))
 
 
-@async_compute(backend=backend)
 def process_chunk(data_chunk):
     return [transform(item) for item in data_chunk]
 
 
 # Submit many tasks
 chunks = split_data(large_dataset, chunk_size=1000)
-handles = [process_chunk(chunk) for chunk in chunks]
+task_ids = [submit_task(process_chunk, chunk, backend=backend) for chunk in chunks]
 
 # Collect results
-results = [h.get_result() for h in handles]
+results = [get_result(task_id, timeout=3600) for task_id in task_ids]
 final_result = merge_results(results)
 ```
 
@@ -487,20 +496,21 @@ final_result = merge_results(results)
 from au import TaskGraph
 
 
+# Each step reads what the previous one saved (load and save are yours: files, a store...)
 def load_data():
-    return load_dataset()
+    save("raw", load_dataset())
 
 
-def preprocess(data):
-    return clean_and_transform(data)
+def preprocess():
+    save("clean", clean_and_transform(load("raw")))
 
 
-def train_model(data):
-    return fit_model(data)
+def train_model():
+    save("model", fit_model(load("clean")))
 
 
-def evaluate(model):
-    return compute_metrics(model)
+def evaluate():
+    return compute_metrics(load("model"))
 
 
 # Build pipeline
@@ -1901,14 +1911,18 @@ processes.
 
 Context manager for async task execution.
 
-The task is submitted on enter and result retrieved on exit.
+The task is submitted on enter and its result retrieved on exit, as
+`handle.result` (or `handle.error`, if it failed or the timeout passed).
 
 * **Parameters:**
   * **func** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)) – Function to execute
   * **\*args** – Positional arguments
   * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ComputationBackend`](_autosummary/au.base.html.md#au.base.ComputationBackend)]) – Optional backend
   * **store** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ComputationStore`](_autosummary/au.base.html.md#au.base.ComputationStore)]) – Optional store
-  * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Optional timeout for getting result
+  * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds to wait for the result on exit. None: until the task ends, so
+    give one where its outcome may be missing (a worker that is killed, a
+    result that the disk refuses, a record that has expired). When the body of
+    the `with` raises, the exit waits only if a timeout is given.
   * **\*\*kwargs** – Keyword arguments
 * **Yields:**
   ComputationHandle for the task
@@ -2178,10 +2192,8 @@ Create a FastAPI application for task management.
   [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – If FastAPI is not installed
 
 Example::
-: @async_compute
-  def my_func(n: int) -> int:
-  <br/>
-  > return n \* 2
+: def my_func(n: int) -> int:  # a plain function: the interface launches it
+  : return n \* 2
   <br/>
   app = mk_http_interface([my_func])
   # Run with: uvicorn main:app –reload
@@ -2393,14 +2405,18 @@ warnings and errors, on `au.base`, still reach stderr by default).
 
 Context manager for async task execution.
 
-The task is submitted on enter and result retrieved on exit.
+The task is submitted on enter and its result retrieved on exit, as
+`handle.result` (or `handle.error`, if it failed or the timeout passed).
 
 * **Parameters:**
   * **func** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)) – Function to execute
   * **\*args** – Positional arguments
   * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ComputationBackend`](_autosummary/au.base.html.md#au.base.ComputationBackend)]) – Optional backend
   * **store** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ComputationStore`](_autosummary/au.base.html.md#au.base.ComputationStore)]) – Optional store
-  * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Optional timeout for getting result
+  * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds to wait for the result on exit. None: until the task ends, so
+    give one where its outcome may be missing (a worker that is killed, a
+    result that the disk refuses, a record that has expired). When the body of
+    the `with` raises, the exit waits only if a timeout is given.
   * **\*\*kwargs** – Keyword arguments
 * **Yields:**
   ComputationHandle for the task
@@ -3985,10 +4001,8 @@ Create a FastAPI application for task management.
   [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – If FastAPI is not installed
 
 Example::
-: @async_compute
-  def my_func(n: int) -> int:
-  <br/>
-  > return n \* 2
+: def my_func(n: int) -> int:  # a plain function: the interface launches it
+  : return n \* 2
   <br/>
   app = mk_http_interface([my_func])
   # Run with: uvicorn main:app –reload
@@ -4723,7 +4737,7 @@ require integration with the async_compute decorator.
 
 # About this build
 
-This documentation was built on **2026-12-23 15:50 UTC** from commit 404046f on branch master, for **au 0.1.23** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:54 UTC** from commit 0af4aeb on branch master, for **au 0.1.24** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4732,9 +4746,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 404046fffb90dc5b58cab2046e6714c5a4190454 |
+| Commit              | 0af4aebd3fc7df9959653fe3b84e8eafdbcda101 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.23                                   |
+| Tags at this commit | 0.1.24                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/au             |
 
@@ -4743,9 +4757,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/au                                                                     |
-| Run          | 51372968222                                                                   |
+| Run          | 51373965602                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 30eebaa606f7a419ec250c90002a9d234432fb7b (in the history of the built commit) |
+| Event commit | dbb0de4a70911acf298305b91310353627884c7c (in the history of the built commit) |
 
 ## Tools
 
@@ -4770,13 +4784,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.23, the same as the documented version.
+Latest release: 0.1.24, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 404046fffb90dc5b58cab2046e6714c5a4190454
+git checkout 0af4aebd3fc7df9959653fe3b84e8eafdbcda101
 pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

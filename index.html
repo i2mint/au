@@ -110,7 +110,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li><a class="reference internal" href="#backends">&#128260; Backends</a><ul>
-<li><a class="reference internal" href="#thread-backend-default">Thread Backend (Default)</a></li>
+<li><a class="reference internal" href="#thread-backend">Thread Backend</a></li>
 <li><a class="reference internal" href="#process-backend">Process Backend</a></li>
 <li><a class="reference internal" href="#redis-queue-backend">Redis Queue Backend</a></li>
 <li><a class="reference internal" href="#standard-library-queue-backend">Standard Library Queue Backend</a></li>
@@ -254,12 +254,13 @@ data-aria-dark="Switch to auto color mode">
 <h3>Context Manager Pattern<a class="headerlink" href="#context-manager-pattern" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_task</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="k">with</span> <span class="n">async_task</span><span class="p">(</span><span class="n">expensive_task</span><span class="p">,</span> <span class="mi">1000000</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
+</span><span data-line="3"><span class="k">with</span> <span class="n">async_task</span><span class="p">(</span><span class="n">my_function</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span> <span class="k">as</span> <span class="n">handle</span><span class="p">:</span>
 </span><span data-line="4">    <span class="c1"># Do other work while task runs</span>
 </span><span data-line="5">    <span class="nb">print</span><span class="p">(</span><span class="s2">"Working..."</span><span class="p">)</span>
 </span><span data-line="6">
-</span><span data-line="7"><span class="c1"># Result ready here</span>
-</span><span data-line="8"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Result: </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="7"><span class="c1"># The exit waits for the task to end (at most `timeout` seconds, if given).</span>
+</span><span data-line="8"><span class="c1"># A task that failed or timed out has handle.error instead of handle.result.</span>
+</span><span data-line="9"><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Result: </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </span></pre></div>
 </div>
 </section>
@@ -319,12 +320,13 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="backends">
 <h2>🔄 Backends<a class="headerlink" href="#backends" title="Link to this heading">#</a></h2>
-<section id="thread-backend-default">
-<h3>Thread Backend (Default)<a class="headerlink" href="#thread-backend-default" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span>
+<p><code class="docutils literal notranslate"><span class="pre">&#64;async_compute</span></code> runs each call in a process unless given a backend; <code class="docutils literal notranslate"><span class="pre">submit_task</span></code> (and the rest of the simple API) in a thread unless configured otherwise (<code class="docutils literal notranslate"><span class="pre">AU_BACKEND</span></code>, <code class="docutils literal notranslate"><span class="pre">au.toml</span></code>, <code class="docutils literal notranslate"><span class="pre">set_default_backend</span></code>).</p>
+<section id="thread-backend">
+<h3>Thread Backend<a class="headerlink" href="#thread-backend" title="Link to this heading">#</a></h3>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span><span class="p">,</span> <span class="n">ThreadBackend</span>
 </span><span data-line="2">
 </span><span data-line="3">
-</span><span data-line="4"><span class="nd">@async_compute</span>  <span class="c1"># Uses ThreadBackend by default</span>
+</span><span data-line="4"><span class="nd">@async_compute</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">ThreadBackend</span><span class="p">())</span>
 </span><span data-line="5"><span class="k">def</span><span class="w"> </span><span class="nf">io_bound_task</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
 </span><span data-line="6">    <span class="k">return</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">text</span>
 </span></pre></div>
@@ -332,10 +334,10 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="process-backend">
 <h3>Process Backend<a class="headerlink" href="#process-backend" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span><span class="p">,</span> <span class="n">ProcessBackend</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span>
 </span><span data-line="2">
 </span><span data-line="3">
-</span><span data-line="4"><span class="nd">@async_compute</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">ProcessBackend</span><span class="p">())</span>
+</span><span data-line="4"><span class="nd">@async_compute</span>  <span class="c1"># Uses ProcessBackend by default</span>
 </span><span data-line="5"><span class="k">def</span><span class="w"> </span><span class="nf">cpu_bound_task</span><span class="p">(</span><span class="n">n</span><span class="p">):</span>
 </span><span data-line="6">    <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">i</span> <span class="o">*</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">))</span>
 </span></pre></div>
@@ -343,28 +345,35 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="redis-queue-backend">
 <h3>Redis Queue Backend<a class="headerlink" href="#redis-queue-backend" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">submit_task</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">au.backends.rq_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">RQBackend</span>
-</span><span data-line="3">
-</span><span data-line="4"><span class="n">backend</span> <span class="o">=</span> <span class="n">RQBackend</span><span class="p">(</span><span class="n">redis_url</span><span class="o">=</span><span class="s2">"redis://localhost:6379"</span><span class="p">)</span>
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">Redis</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">rq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Queue</span>
 </span><span data-line="5">
-</span><span data-line="6">
-</span><span data-line="7"><span class="nd">@async_compute</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
-</span><span data-line="8"><span class="k">def</span><span class="w"> </span><span class="nf">distributed_task</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-</span><span data-line="9">    <span class="k">return</span> <span class="n">process</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="6"><span class="n">backend</span> <span class="o">=</span> <span class="n">RQBackend</span><span class="p">(</span><span class="n">rq_queue</span><span class="o">=</span><span class="n">Queue</span><span class="p">(</span><span class="n">connection</span><span class="o">=</span><span class="n">Redis</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="s2">"redis://localhost:6379"</span><span class="p">)))</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">def</span><span class="w"> </span><span class="nf">distributed_task</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
+</span><span data-line="10">    <span class="k">return</span> <span class="n">process</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="11">
+</span><span data-line="12">
+</span><span data-line="13"><span class="n">task_id</span> <span class="o">=</span> <span class="n">submit_task</span><span class="p">(</span><span class="n">distributed_task</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
 </span></pre></div>
 </div>
+<p>A queue backend pickles the function for its workers, so give it a plain function of an importable module, through <code class="docutils literal notranslate"><span class="pre">submit_task</span></code>. A function decorated with <code class="docutils literal notranslate"><span class="pre">&#64;async_compute</span></code> does not work there: its name now means the wrapper, not the function to run. The workers must also see the result store (here, the same folder).</p>
 </section>
 <section id="standard-library-queue-backend">
 <h3>Standard Library Queue Backend<a class="headerlink" href="#standard-library-queue-backend" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">StdLibQueueBackend</span><span class="p">,</span> <span class="n">async_compute</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">StdLibQueueBackend</span><span class="p">,</span> <span class="n">submit_task</span>
 </span><span data-line="2">
-</span><span data-line="3"><span class="n">backend</span> <span class="o">=</span> <span class="n">StdLibQueueBackend</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">executor_type</span><span class="o">=</span><span class="s2">"thread"</span><span class="p">)</span>
+</span><span data-line="3"><span class="n">backend</span> <span class="o">=</span> <span class="n">StdLibQueueBackend</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">use_processes</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>  <span class="c1"># threads</span>
 </span><span data-line="4">
 </span><span data-line="5">
-</span><span data-line="6"><span class="nd">@async_compute</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
-</span><span data-line="7"><span class="k">def</span><span class="w"> </span><span class="nf">task</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
-</span><span data-line="8">    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
+</span><span data-line="6"><span class="k">def</span><span class="w"> </span><span class="nf">task</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+</span><span data-line="7">    <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">2</span>
+</span><span data-line="8">
+</span><span data-line="9">
+</span><span data-line="10"><span class="n">task_id</span> <span class="o">=</span> <span class="n">submit_task</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="mi">21</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
 </span></pre></div>
 </div>
 </section>
@@ -372,20 +381,19 @@ data-aria-dark="Switch to auto color mode">
 <section id="http-interface">
 <h2>🌐 HTTP Interface<a class="headerlink" href="#http-interface" title="Link to this heading">#</a></h2>
 <p>Create a REST API for your tasks with one line:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">au.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">mk_http_interface</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au.http</span><span class="w"> </span><span class="kn">import</span> <span class="n">mk_http_interface</span>
+</span><span data-line="2">
 </span><span data-line="3">
-</span><span data-line="4">
-</span><span data-line="5"><span class="nd">@async_compute</span>
-</span><span data-line="6"><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="7">    <span class="c1"># Process data</span>
-</span><span data-line="8">    <span class="k">return</span> <span class="p">{</span><span class="s2">"result"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">}</span>
+</span><span data-line="4"><span class="c1"># A plain function, not one decorated with @async_compute</span>
+</span><span data-line="5"><span class="k">def</span><span class="w"> </span><span class="nf">process_data</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="6">    <span class="c1"># Process data</span>
+</span><span data-line="7">    <span class="k">return</span> <span class="p">{</span><span class="s2">"result"</span><span class="p">:</span> <span class="n">data</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span><span class="p">}</span>
+</span><span data-line="8">
 </span><span data-line="9">
-</span><span data-line="10">
-</span><span data-line="11"><span class="c1"># Create FastAPI app</span>
-</span><span data-line="12"><span class="n">app</span> <span class="o">=</span> <span class="n">mk_http_interface</span><span class="p">([</span><span class="n">process_data</span><span class="p">])</span>
-</span><span data-line="13">
-</span><span data-line="14"><span class="c1"># Run with: uvicorn main:app</span>
+</span><span data-line="10"><span class="c1"># Create FastAPI app</span>
+</span><span data-line="11"><span class="n">app</span> <span class="o">=</span> <span class="n">mk_http_interface</span><span class="p">([</span><span class="n">process_data</span><span class="p">])</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="c1"># Run with: uvicorn main:app</span>
 </span></pre></div>
 </div>
 <p>Or serve it directly, on the <code class="docutils literal notranslate"><span class="pre">AU_HTTP_HOST</span></code> / <code class="docutils literal notranslate"><span class="pre">AU_HTTP_PORT</span></code> / <code class="docutils literal notranslate"><span class="pre">AU_HTTP_FRAMEWORK</span></code> settings unless you pass <code class="docutils literal notranslate"><span class="pre">host</span></code>, <code class="docutils literal notranslate"><span class="pre">port</span></code> or <code class="docutils literal notranslate"><span class="pre">framework</span></code> (<code class="docutils literal notranslate"><span class="pre">fastapi</span></code> or <code class="docutils literal notranslate"><span class="pre">flask</span></code>):</p>
@@ -404,8 +412,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="6"><span class="c1"># Get status</span>
 </span><span data-line="7">curl<span class="w"> </span>http://localhost:8000/tasks/<span class="o">{</span>task_id<span class="o">}</span>/status
 </span><span data-line="8">
-</span><span data-line="9"><span class="c1"># Get result (wait for completion)</span>
-</span><span data-line="10">curl<span class="w"> </span>http://localhost:8000/tasks/<span class="o">{</span>task_id<span class="o">}</span>/result?wait<span class="o">=</span>true<span class="p">&amp;</span><span class="nv">timeout</span><span class="o">=</span><span class="m">30</span>
+</span><span data-line="9"><span class="c1"># Get result (wait for completion, for at most `timeout` seconds; 30 if not given)</span>
+</span><span data-line="10">curl<span class="w"> </span><span class="s2">"http://localhost:8000/tasks/{task_id}/result?wait=true&amp;timeout=30"</span>
 </span><span data-line="11">
 </span><span data-line="12"><span class="c1"># List all tasks</span>
 </span><span data-line="13">curl<span class="w"> </span>http://localhost:8000/tasks
@@ -447,7 +455,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 <section id="task-dependencies-workflows">
 <h2>🔗 Task Dependencies &amp; Workflows<a class="headerlink" href="#task-dependencies-workflows" title="Link to this heading">#</a></h2>
-<p>Build complex workflows with dependencies:</p>
+<p>Build complex workflows with dependencies. <code class="docutils literal notranslate"><span class="pre">depends_on</span></code> gives the order only: a task is not handed the results of the tasks it depends on, so pass data on through something they share (a file, a database).</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">TaskGraph</span>
 </span><span data-line="2">
 </span><span data-line="3"><span class="n">graph</span> <span class="o">=</span> <span class="n">TaskGraph</span><span class="p">()</span>
@@ -619,59 +627,58 @@ data-aria-dark="Switch to auto color mode">
 <section id="web-application-background-tasks">
 <h3>Web Application Background Tasks<a class="headerlink" href="#web-application-background-tasks" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">jsonify</span>
-</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span><span class="p">,</span> <span class="n">submit_task</span><span class="p">,</span> <span class="n">get_status</span><span class="p">,</span> <span class="n">get_result</span>
+</span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">submit_task</span><span class="p">,</span> <span class="n">get_status</span><span class="p">,</span> <span class="n">get_result</span>
 </span><span data-line="3">
 </span><span data-line="4"><span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 </span><span data-line="5">
 </span><span data-line="6">
-</span><span data-line="7"><span class="nd">@async_compute</span>
-</span><span data-line="8"><span class="k">def</span><span class="w"> </span><span class="nf">process_upload</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
-</span><span data-line="9">    <span class="c1"># Heavy processing</span>
-</span><span data-line="10">    <span class="k">return</span> <span class="n">analyze_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
+</span><span data-line="7"><span class="k">def</span><span class="w"> </span><span class="nf">process_upload</span><span class="p">(</span><span class="n">file_path</span><span class="p">):</span>
+</span><span data-line="8">    <span class="c1"># Heavy processing</span>
+</span><span data-line="9">    <span class="k">return</span> <span class="n">analyze_file</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
+</span><span data-line="10">
 </span><span data-line="11">
-</span><span data-line="12">
-</span><span data-line="13"><span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/upload"</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
-</span><span data-line="14"><span class="k">def</span><span class="w"> </span><span class="nf">upload</span><span class="p">():</span>
-</span><span data-line="15">    <span class="n">file_path</span> <span class="o">=</span> <span class="n">save_uploaded_file</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="s2">"file"</span><span class="p">])</span>
-</span><span data-line="16">    <span class="n">handle</span> <span class="o">=</span> <span class="n">process_upload</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
-</span><span data-line="17">    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">handle</span><span class="o">.</span><span class="n">key</span><span class="p">})</span>
-</span><span data-line="18">
-</span><span data-line="19">
-</span><span data-line="20"><span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/status/&lt;task_id&gt;"</span><span class="p">)</span>
-</span><span data-line="21"><span class="k">def</span><span class="w"> </span><span class="nf">status</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
-</span><span data-line="22">    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"status"</span><span class="p">:</span> <span class="n">get_status</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="o">.</span><span class="n">value</span><span class="p">})</span>
-</span><span data-line="23">
-</span><span data-line="24">
-</span><span data-line="25"><span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/result/&lt;task_id&gt;"</span><span class="p">)</span>
-</span><span data-line="26"><span class="k">def</span><span class="w"> </span><span class="nf">result</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
-</span><span data-line="27">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="28">        <span class="n">result</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
-</span><span data-line="29">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"result"</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
-</span><span data-line="30">    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
-</span><span data-line="31">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"pending"</span><span class="p">}),</span> <span class="mi">202</span>
+</span><span data-line="12"><span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/upload"</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
+</span><span data-line="13"><span class="k">def</span><span class="w"> </span><span class="nf">upload</span><span class="p">():</span>
+</span><span data-line="14">    <span class="n">file_path</span> <span class="o">=</span> <span class="n">save_uploaded_file</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">files</span><span class="p">[</span><span class="s2">"file"</span><span class="p">])</span>
+</span><span data-line="15">    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">submit_task</span><span class="p">(</span><span class="n">process_upload</span><span class="p">,</span> <span class="n">file_path</span><span class="p">)})</span>
+</span><span data-line="16">
+</span><span data-line="17">
+</span><span data-line="18"><span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/status/&lt;task_id&gt;"</span><span class="p">)</span>
+</span><span data-line="19"><span class="k">def</span><span class="w"> </span><span class="nf">status</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
+</span><span data-line="20">    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"status"</span><span class="p">:</span> <span class="n">get_status</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span><span class="o">.</span><span class="n">value</span><span class="p">})</span>
+</span><span data-line="21">
+</span><span data-line="22">
+</span><span data-line="23"><span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/result/&lt;task_id&gt;"</span><span class="p">)</span>
+</span><span data-line="24"><span class="k">def</span><span class="w"> </span><span class="nf">result</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
+</span><span data-line="25">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="26">        <span class="n">result</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+</span><span data-line="27">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"result"</span><span class="p">:</span> <span class="n">result</span><span class="p">})</span>
+</span><span data-line="28">    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+</span><span data-line="29">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"status"</span><span class="p">:</span> <span class="s2">"pending"</span><span class="p">}),</span> <span class="mi">202</span>
 </span></pre></div>
 </div>
 </section>
 <section id="distributed-data-processing">
 <h3>Distributed Data Processing<a class="headerlink" href="#distributed-data-processing" title="Link to this heading">#</a></h3>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_compute</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_result</span><span class="p">,</span> <span class="n">submit_task</span>
 </span><span data-line="2"><span class="kn">from</span><span class="w"> </span><span class="nn">au.backends.rq_backend</span><span class="w"> </span><span class="kn">import</span> <span class="n">RQBackend</span>
-</span><span data-line="3">
-</span><span data-line="4"><span class="n">backend</span> <span class="o">=</span> <span class="n">RQBackend</span><span class="p">(</span><span class="n">redis_url</span><span class="o">=</span><span class="s2">"redis://queue:6379"</span><span class="p">)</span>
+</span><span data-line="3"><span class="kn">from</span><span class="w"> </span><span class="nn">redis</span><span class="w"> </span><span class="kn">import</span> <span class="n">Redis</span>
+</span><span data-line="4"><span class="kn">from</span><span class="w"> </span><span class="nn">rq</span><span class="w"> </span><span class="kn">import</span> <span class="n">Queue</span>
 </span><span data-line="5">
-</span><span data-line="6">
-</span><span data-line="7"><span class="nd">@async_compute</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span>
-</span><span data-line="8"><span class="k">def</span><span class="w"> </span><span class="nf">process_chunk</span><span class="p">(</span><span class="n">data_chunk</span><span class="p">):</span>
-</span><span data-line="9">    <span class="k">return</span> <span class="p">[</span><span class="n">transform</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data_chunk</span><span class="p">]</span>
-</span><span data-line="10">
+</span><span data-line="6"><span class="n">backend</span> <span class="o">=</span> <span class="n">RQBackend</span><span class="p">(</span><span class="n">rq_queue</span><span class="o">=</span><span class="n">Queue</span><span class="p">(</span><span class="n">connection</span><span class="o">=</span><span class="n">Redis</span><span class="o">.</span><span class="n">from_url</span><span class="p">(</span><span class="s2">"redis://queue:6379"</span><span class="p">)))</span>
+</span><span data-line="7">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">def</span><span class="w"> </span><span class="nf">process_chunk</span><span class="p">(</span><span class="n">data_chunk</span><span class="p">):</span>
+</span><span data-line="10">    <span class="k">return</span> <span class="p">[</span><span class="n">transform</span><span class="p">(</span><span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">data_chunk</span><span class="p">]</span>
 </span><span data-line="11">
-</span><span data-line="12"><span class="c1"># Submit many tasks</span>
-</span><span data-line="13"><span class="n">chunks</span> <span class="o">=</span> <span class="n">split_data</span><span class="p">(</span><span class="n">large_dataset</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
-</span><span data-line="14"><span class="n">handles</span> <span class="o">=</span> <span class="p">[</span><span class="n">process_chunk</span><span class="p">(</span><span class="n">chunk</span><span class="p">)</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">]</span>
-</span><span data-line="15">
-</span><span data-line="16"><span class="c1"># Collect results</span>
-</span><span data-line="17"><span class="n">results</span> <span class="o">=</span> <span class="p">[</span><span class="n">h</span><span class="o">.</span><span class="n">get_result</span><span class="p">()</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">handles</span><span class="p">]</span>
-</span><span data-line="18"><span class="n">final_result</span> <span class="o">=</span> <span class="n">merge_results</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</span><span data-line="12">
+</span><span data-line="13"><span class="c1"># Submit many tasks</span>
+</span><span data-line="14"><span class="n">chunks</span> <span class="o">=</span> <span class="n">split_data</span><span class="p">(</span><span class="n">large_dataset</span><span class="p">,</span> <span class="n">chunk_size</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
+</span><span data-line="15"><span class="n">task_ids</span> <span class="o">=</span> <span class="p">[</span><span class="n">submit_task</span><span class="p">(</span><span class="n">process_chunk</span><span class="p">,</span> <span class="n">chunk</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">)</span> <span class="k">for</span> <span class="n">chunk</span> <span class="ow">in</span> <span class="n">chunks</span><span class="p">]</span>
+</span><span data-line="16">
+</span><span data-line="17"><span class="c1"># Collect results</span>
+</span><span data-line="18"><span class="n">results</span> <span class="o">=</span> <span class="p">[</span><span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span> <span class="k">for</span> <span class="n">task_id</span> <span class="ow">in</span> <span class="n">task_ids</span><span class="p">]</span>
+</span><span data-line="19"><span class="n">final_result</span> <span class="o">=</span> <span class="n">merge_results</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
 </span></pre></div>
 </div>
 </section>
@@ -680,31 +687,32 @@ data-aria-dark="Switch to auto color mode">
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">au</span><span class="w"> </span><span class="kn">import</span> <span class="n">TaskGraph</span>
 </span><span data-line="2">
 </span><span data-line="3">
-</span><span data-line="4"><span class="k">def</span><span class="w"> </span><span class="nf">load_data</span><span class="p">():</span>
-</span><span data-line="5">    <span class="k">return</span> <span class="n">load_dataset</span><span class="p">()</span>
-</span><span data-line="6">
+</span><span data-line="4"><span class="c1"># Each step reads what the previous one saved (load and save are yours: files, a store...)</span>
+</span><span data-line="5"><span class="k">def</span><span class="w"> </span><span class="nf">load_data</span><span class="p">():</span>
+</span><span data-line="6">    <span class="n">save</span><span class="p">(</span><span class="s2">"raw"</span><span class="p">,</span> <span class="n">load_dataset</span><span class="p">())</span>
 </span><span data-line="7">
-</span><span data-line="8"><span class="k">def</span><span class="w"> </span><span class="nf">preprocess</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-</span><span data-line="9">    <span class="k">return</span> <span class="n">clean_and_transform</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span data-line="10">
+</span><span data-line="8">
+</span><span data-line="9"><span class="k">def</span><span class="w"> </span><span class="nf">preprocess</span><span class="p">():</span>
+</span><span data-line="10">    <span class="n">save</span><span class="p">(</span><span class="s2">"clean"</span><span class="p">,</span> <span class="n">clean_and_transform</span><span class="p">(</span><span class="n">load</span><span class="p">(</span><span class="s2">"raw"</span><span class="p">)))</span>
 </span><span data-line="11">
-</span><span data-line="12"><span class="k">def</span><span class="w"> </span><span class="nf">train_model</span><span class="p">(</span><span class="n">data</span><span class="p">):</span>
-</span><span data-line="13">    <span class="k">return</span> <span class="n">fit_model</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-</span><span data-line="14">
+</span><span data-line="12">
+</span><span data-line="13"><span class="k">def</span><span class="w"> </span><span class="nf">train_model</span><span class="p">():</span>
+</span><span data-line="14">    <span class="n">save</span><span class="p">(</span><span class="s2">"model"</span><span class="p">,</span> <span class="n">fit_model</span><span class="p">(</span><span class="n">load</span><span class="p">(</span><span class="s2">"clean"</span><span class="p">)))</span>
 </span><span data-line="15">
-</span><span data-line="16"><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
-</span><span data-line="17">    <span class="k">return</span> <span class="n">compute_metrics</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
-</span><span data-line="18">
+</span><span data-line="16">
+</span><span data-line="17"><span class="k">def</span><span class="w"> </span><span class="nf">evaluate</span><span class="p">():</span>
+</span><span data-line="18">    <span class="k">return</span> <span class="n">compute_metrics</span><span class="p">(</span><span class="n">load</span><span class="p">(</span><span class="s2">"model"</span><span class="p">))</span>
 </span><span data-line="19">
-</span><span data-line="20"><span class="c1"># Build pipeline</span>
-</span><span data-line="21"><span class="n">graph</span> <span class="o">=</span> <span class="n">TaskGraph</span><span class="p">()</span>
-</span><span data-line="22"><span class="n">t1</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">load_data</span><span class="p">)</span>
-</span><span data-line="23"><span class="n">t2</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">preprocess</span><span class="p">,</span> <span class="n">depends_on</span><span class="o">=</span><span class="p">[</span><span class="n">t1</span><span class="p">])</span>
-</span><span data-line="24"><span class="n">t3</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">train_model</span><span class="p">,</span> <span class="n">depends_on</span><span class="o">=</span><span class="p">[</span><span class="n">t2</span><span class="p">])</span>
-</span><span data-line="25"><span class="n">t4</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">evaluate</span><span class="p">,</span> <span class="n">depends_on</span><span class="o">=</span><span class="p">[</span><span class="n">t3</span><span class="p">])</span>
-</span><span data-line="26">
-</span><span data-line="27"><span class="n">results</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
-</span><span data-line="28"><span class="n">metrics</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">t4</span><span class="p">]</span>
+</span><span data-line="20">
+</span><span data-line="21"><span class="c1"># Build pipeline</span>
+</span><span data-line="22"><span class="n">graph</span> <span class="o">=</span> <span class="n">TaskGraph</span><span class="p">()</span>
+</span><span data-line="23"><span class="n">t1</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">load_data</span><span class="p">)</span>
+</span><span data-line="24"><span class="n">t2</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">preprocess</span><span class="p">,</span> <span class="n">depends_on</span><span class="o">=</span><span class="p">[</span><span class="n">t1</span><span class="p">])</span>
+</span><span data-line="25"><span class="n">t3</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">train_model</span><span class="p">,</span> <span class="n">depends_on</span><span class="o">=</span><span class="p">[</span><span class="n">t2</span><span class="p">])</span>
+</span><span data-line="26"><span class="n">t4</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">add_task</span><span class="p">(</span><span class="n">evaluate</span><span class="p">,</span> <span class="n">depends_on</span><span class="o">=</span><span class="p">[</span><span class="n">t3</span><span class="p">])</span>
+</span><span data-line="27">
+</span><span data-line="28"><span class="n">results</span> <span class="o">=</span> <span class="n">graph</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mi">3600</span><span class="p">)</span>
+</span><span data-line="29"><span class="n">metrics</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="n">t4</span><span class="p">]</span>
 </span></pre></div>
 </div>
 </section>
@@ -775,7 +783,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:50 UTC from <a href="https://github.com/i2mint/au/commit/404046fffb90dc5b58cab2046e6714c5a4190454">404046f</a> (master) · au 0.1.23 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 15:54 UTC from <a href="https://github.com/i2mint/au/commit/0af4aebd3fc7df9959653fe3b84e8eafdbcda101">0af4aeb</a> (master) · au 0.1.24 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -810,7 +818,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=20522496"></script>
+      <script src="_static/documentation_options.js?v=ebdbb45b"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

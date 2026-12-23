@@ -156,10 +156,8 @@ Create a FastAPI application for task management.
   [**ImportError**](https://docs.python.org/3/builtins/exceptions.html#ImportError) – If FastAPI is not installed
 
 Example::
-: @async_compute
-  def my_func(n: int) -> int:
-  <br/>
-  > return n \* 2
+: def my_func(n: int) -> int:  # a plain function: the interface launches it
+  : return n \* 2
   <br/>
   app = mk_http_interface([my_func])
   # Run with: uvicorn main:app –reload

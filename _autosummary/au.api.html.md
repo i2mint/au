@@ -38,14 +38,18 @@ warnings and errors, on `au.base`, still reach stderr by default).
 
 Context manager for async task execution.
 
-The task is submitted on enter and result retrieved on exit.
+The task is submitted on enter and its result retrieved on exit, as
+`handle.result` (or `handle.error`, if it failed or the timeout passed).
 
 * **Parameters:**
   * **func** ([`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)) – Function to execute
   * **\*args** – Positional arguments
   * **backend** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ComputationBackend`](au.base.html.md#au.base.ComputationBackend)]) – Optional backend
   * **store** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`ComputationStore`](au.base.html.md#au.base.ComputationStore)]) – Optional store
-  * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Optional timeout for getting result
+  * **timeout** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]) – Seconds to wait for the result on exit. None: until the task ends, so
+    give one where its outcome may be missing (a worker that is killed, a
+    result that the disk refuses, a record that has expired). When the body of
+    the `with` raises, the exit waits only if a timeout is given.
   * **\*\*kwargs** – Keyword arguments
 * **Yields:**
   ComputationHandle for the task
