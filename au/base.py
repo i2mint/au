@@ -850,8 +850,14 @@ class FileSystemStore(ComputationStore):
             return ComputationResult(None, ComputationStatus.FAILED, error=e)
 
     def __setitem__(self, key: str, result: ComputationResult) -> None:
-        """Store ``result`` under ``key``."""
+        """Store ``result`` under ``key``.
+
+        A value the serialization format cannot hold raises (a ``TypeError`` from
+        JSON, say), and the stored record stays as it was. A write the filesystem
+        refuses is logged, not raised.
+        """
         path = self._get_path(key)
+        data = self._serialize(result)
 
         # A temp file of its own per write, on the same filesystem so the rename
         # is atomic. A shared ``<key>.json.tmp`` let two writers of one key (the
@@ -864,7 +870,7 @@ class FileSystemStore(ComputationStore):
         try:
             tmp_dir.mkdir(exist_ok=True)
             with open(tmp_path, "wb") as f:
-                f.write(self._serialize(result))
+                f.write(data)
             _retrying_on_windows(lambda: tmp_path.replace(path))
         except Exception as e:
             logger.error(f"Failed to write result for key {key}: {e}")
@@ -1337,6 +1343,7 @@ class ProcessBackend(ComputationBackend):
         with :class:`SharedMetricsMiddleware`; a plain one counts in the child.
         """
         store = self._resolve_store(store)
+        self._forget_ended_processes()
         process = multiprocessing.Process(
             target=compute_and_record,
             args=(func, args, kwargs),
@@ -1348,6 +1355,16 @@ class ProcessBackend(ComputationBackend):
         except Exception as e:
             self._processes.pop(key, None)
             raise _explained_start_failure(e) from e
+
+    def _forget_ended_processes(self) -> None:
+        """Drop the processes that have ended: each one kept holds open files.
+
+        By ``exitcode``, not ``is_alive()``, which is also False for a process
+        another thread has registered but not started yet.
+        """
+        for key, process in list(self._processes.items()):
+            if process.exitcode is not None:
+                self._processes.pop(key, None)
 
     def terminate(self, key: str) -> None:
         """Terminate the process computing ``key``, if it is still running."""
