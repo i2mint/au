@@ -10,7 +10,13 @@ from enum import Enum
 import time
 
 from au.base import ComputationHandle, ComputationStore, ComputationBackend
-from au.api import submit_task, get_result, _get_default_backend, _get_default_store
+from au.api import (
+    _submit,
+    submit_task,
+    get_result,
+    _get_default_backend,
+    _get_default_store,
+)
 
 
 class TaskState(str, Enum):
@@ -195,12 +201,12 @@ class TaskGraph:
                     completed_tasks
                 ):
                     # Submit task
-                    execution_id = submit_task(
+                    execution_id = _submit(
                         task.func,
-                        *task.args,
+                        task.args,
+                        task.kwargs,
                         backend=self.backend,
                         store=self.store,
-                        **task.kwargs,
                     )
                     running_tasks[task_id] = execution_id
                     task.state = TaskState.RUNNING

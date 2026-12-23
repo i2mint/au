@@ -68,3 +68,34 @@ def test_the_task_record_stays_in_the_store_folder(post, tmp_path):
     )
     assert response.status_code == 202
     assert sorted(p.name for p in tmp_path.iterdir()) == ["store"]
+
+
+def test_submit_many_hands_each_kwargs_dict_to_its_function():
+    from au.api import submit_many
+    from au.testing import InMemoryStore
+
+    store = InMemoryStore()
+    (task_id,) = submit_many(
+        [(echo, (), {"key": "job-7", "store": "s"})],
+        backend=SyncTestBackend(),
+        store=store,
+    )
+    assert task_id != "job-7"
+    assert store[task_id].value["key"] == "job-7"
+    assert store[task_id].value["store"] == "s"
+
+
+def test_a_workflow_task_receives_its_key_argument():
+    from au.testing import InMemoryStore
+    from au.workflow import TaskGraph
+
+    graph = TaskGraph(backend=SyncTestBackend(), store=InMemoryStore())
+    t = graph.add_task(echo, key="job-7")
+    assert graph.execute(timeout=5)[t]["key"] == "job-7"
+
+
+def test_kwargs_that_are_not_a_mapping_are_refused():
+    from au.api import _submit
+
+    with pytest.raises(TypeError, match="mapping"):
+        _submit(echo, (), [("a", 1)], backend=SyncTestBackend())
