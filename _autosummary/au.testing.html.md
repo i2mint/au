@@ -191,7 +191,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Record of a task call for testing/mocking.
 
-### *class* au.testing.TrackingTestBackend(middleware=None, , tracker=None)
+### *class* au.testing.TrackingTestBackend(middleware=None, `*`, tracker=None)
 
 Bases: [`SyncTestBackend`](#au.testing.SyncTestBackend)
 
@@ -234,7 +234,7 @@ Create a test store with optional configuration.
 * **Returns:**
   InMemoryStore instance
 
-### au.testing.mock_async(backend=None, , store=None)
+### au.testing.mock_async(backend=None, `*`, store=None)
 
 Run every task launched inside the block on a synchronous test backend.
 

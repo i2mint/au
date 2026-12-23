@@ -2,12 +2,11 @@
 
 > Async Utils - A lightweight, convention-over-configuration async framework for Python
 
-
 ## Pages in this subsection
 
 - [au](au.html.md): AU - Asynchronous Utilities
 - [au.api](au.api.html.md): Simplified API for AU - direct task submission without decorators.
-- [au.backends](au.backends.html.md): &#92;&#95;&#92;&#95;init&#95;&#92;&#95;.py for au.backends package
+- [au.backends](au.backends.html.md): &#95;&#95;init&#95;&#95;.py for au.backends package
 - [au.backends.rq_backend](au.backends.rq_backend.html.md): RQ (Redis Queue) backend for au framework.
 - [au.backends.supabase_backend](au.backends.supabase_backend.html.md): Supabase PostgreSQL queue backend for au framework.
 - [au.base](au.base.html.md): Asynchronous computation framework with pluggable backends.

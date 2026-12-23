@@ -141,7 +141,7 @@ This lets callers distinguish a deliberate user cancellation (a first-class
 `ComputationStatus.CANCELLED`) from a genuine computation failure
 (`ComputationStatus.FAILED`) without string-sniffing the error message.
 
-### *class* au.base.ComputationHandle(key, store, backend=None)
+### *class* au.base.ComputationHandle`T`(key, store, backend=None)
 
 Bases: [`Generic`](https://docs.python.org/3/library/typing.html#typing.Generic)[`T`]
 
@@ -153,7 +153,7 @@ Handle to check status and retrieve results of async computation.
 False
 ```
 
-#### cancel(, reason='Computation cancelled')
+#### cancel(`*`, reason='Computation cancelled')
 
 Attempt to cancel the computation.
 
@@ -182,7 +182,7 @@ result. Each of those writes is a compare-and-set
 processes that holds only for a store whose compare-and-set spans
 them (`FileSystemStore` where the filesystem has record locks).
 
-#### get_result(, timeout=None)
+#### get_result(`*`, timeout=None)
 
 Get the computation result, optionally waiting for completion.
 
@@ -238,7 +238,7 @@ Bases: [`Enum`](https://docs.python.org/3/library/enum.html#enum.Enum)
 
 Status of a computation task.
 
-### *class* au.base.ComputationStore(, ttl_seconds=None)
+### *class* au.base.ComputationStore(`*`, ttl_seconds=None)
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`ComputationResult`](#au.base.ComputationResult)], [`ABC`](https://docs.python.org/3/library/abc.html#abc.ABC)
 
@@ -291,7 +291,7 @@ Check if a result has expired based on TTL.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-#### write_unless(key, result, , keep, stale_after=None)
+#### write_unless(key, result, `*`, keep, stale_after=None)
 
 Write `result` under `key` unless the status stored there is in
 `keep`; return whether it wrote, and what the store now holds.
@@ -329,7 +329,7 @@ True
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`ComputationResult`](#au.base.ComputationResult)]
 
-### *class* au.base.FileSystemStore(base_path, , suffix='.json', ttl_seconds=None, serialization=SerializationFormat.JSON, auto_cleanup=True, cleanup_probability=0.1)
+### *class* au.base.FileSystemStore(base_path, `*`, suffix='.json', ttl_seconds=None, serialization=SerializationFormat.JSON, auto_cleanup=True, cleanup_probability=0.1)
 
 Bases: [`ComputationStore`](#au.base.ComputationStore)
 
@@ -387,7 +387,7 @@ Get information needed to reconstruct this FileSystemStore in a worker process.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* au.base.LoggingMiddleware(, level=10, logger_name=None)
+### *class* au.base.LoggingMiddleware(`*`, level=10, logger_name=None)
 
 Bases: [`Middleware`](#au.base.Middleware)
 
@@ -519,7 +519,7 @@ Terminate the process computing `key`, if it is still running.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* au.base.RemoteAPIBackend(store, , api_url, api_key='', middleware=None)
+### *class* au.base.RemoteAPIBackend(store, `*`, api_url, api_key='', middleware=None)
 
 Bases: [`ComputationBackend`](#au.base.ComputationBackend)
 
@@ -647,7 +647,7 @@ Launch computation in a new thread.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### au.base.async_compute(backend=None, store=None, , base_path='/tmp/computations', ttl_seconds=3600, serialization=SerializationFormat.JSON, middleware=None)
+### au.base.async_compute(backend=None, store=None, `*`, base_path='/tmp/computations', ttl_seconds=3600, serialization=SerializationFormat.JSON, middleware=None)
 
 Decorator to make functions asynchronous with status tracking.
 
@@ -695,7 +695,7 @@ have run, so one hook cannot leave another middleware’s key registered.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### au.base.compute_and_record(func, args, kwargs, , key, store, middleware)
+### au.base.compute_and_record(func, args, kwargs, `*`, key, store, middleware)
 
 Run `func`, record its outcome under `key`, and drive the middleware.
 

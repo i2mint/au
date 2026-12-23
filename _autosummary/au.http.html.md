@@ -164,7 +164,7 @@ Example::
   app = mk_http_interface([my_func])
   # Run with: uvicorn main:app –reload
 
-### au.http.serve(functions=None, , host=None, port=None, framework=None, backend=None, store=None, run=None)
+### au.http.serve(functions=None, `*`, host=None, port=None, framework=None, backend=None, store=None, run=None)
 
 Serve the task API for `functions`, blocking until the server stops.
 
