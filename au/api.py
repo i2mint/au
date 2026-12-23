@@ -274,6 +274,34 @@ def submit_task(
         >>> task_id = submit_task(my_func, 5, key="my-job")  # doctest: +SKIP
         >>> same_id = submit_task(my_func, 5, key="my-job")  # doctest: +SKIP
     """
+    return _submit(
+        func,
+        args,
+        kwargs,
+        key=key,
+        backend=backend,
+        store=store,
+        retry_policy=retry_policy,
+    )
+
+
+def _submit(
+    func: Callable,
+    args: tuple,
+    kwargs: dict,
+    *,
+    key: Optional[str] = None,
+    backend: Optional[ComputationBackend] = None,
+    store: Optional[ComputationStore] = None,
+    retry_policy: Optional[RetryPolicy] = None,
+) -> str:
+    """:func:`submit_task` with the function's arguments passed as data.
+
+    ``args`` and ``kwargs`` all go to ``func``: none of their names is taken as one
+    of au's own parameters (``key``, ``backend``, ``store``, ``retry_policy``). The
+    HTTP routes call this with a request's arguments.
+    """
+    args, kwargs = tuple(args), dict(kwargs)
     backend = backend if backend is not None else _get_default_backend()
     store = store if store is not None else _get_default_store()
     config = get_global_config()

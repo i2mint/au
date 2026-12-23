@@ -46,6 +46,7 @@ from au.base import (
     moment_iso,
 )
 from au.api import (
+    _submit,
     submit_task,
     get_result,
     get_status,
@@ -223,8 +224,10 @@ def mk_http_interface(
         func = registered_functions[request.function_name]
 
         try:
-            task_id = submit_task(
-                func, *request.args, backend=_backend, store=_store, **request.kwargs
+            # The request's arguments are the function's, as data: a ``key`` among
+            # them is not the task id, nor a ``store`` the store.
+            task_id = _submit(
+                func, request.args, request.kwargs, backend=_backend, store=_store
             )
 
             return TaskSubmitResponse(
@@ -456,7 +459,7 @@ def mk_flask_interface(
         kwargs = data.get("kwargs", {})
 
         try:
-            task_id = submit_task(func, *args, backend=_backend, store=_store, **kwargs)
+            task_id = _submit(func, args, kwargs, backend=_backend, store=_store)
             return jsonify({"task_id": task_id, "status": "pending"}), 202
         except Exception as e:
             return jsonify({"error": str(e)}), 500
