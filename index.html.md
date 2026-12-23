@@ -105,6 +105,8 @@ export AU_RETRY_MAX_ATTEMPTS=3      # with AU_RETRY_BACKOFF, AU_RETRY_INITIAL_DE
 export AU_HTTP_PORT=8080            # what au.http.serve defaults to (with AU_HTTP_HOST, AU_HTTP_FRAMEWORK)
 ```
 
+Results are stored as JSON by default. A task whose result JSON cannot hold (a date, a set, an array) ends as failed: return something JSON holds, or store results as pickle (`AU_SERIALIZATION=pickle`, or `@async_compute(serialization=SerializationFormat.PICKLE)`).
+
 ### 2. Config File (au.toml)
 
 ```toml
@@ -553,11 +555,11 @@ MIT License - see LICENSE file for details.
 
 ## 📖 Documentation
 
-For more detailed documentation, see the [docs folder](./docs) or visit our [documentation site](https://github.com/i2mint/au).
+For more detailed documentation, see the [docs folder]() or visit our [documentation site](https://github.com/i2mint/au).
 
 ## 🎓 Examples
 
-Check out the [examples folder](./examples) for more use cases:
+Check out the [examples folder]() for more use cases:
 
 - Simple tasks
 - Web API integration

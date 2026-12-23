@@ -1,38 +1,38 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T15:00:03Z",
+  "built_at": "2026-12-23T15:50:14Z",
   "package": {
     "name": "au",
-    "version": "0.1.22",
+    "version": "0.1.23",
     "display_name": "au",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "a390d503913149c2edb3ac743162c1b3253aec1c",
-    "short_commit": "a390d50",
+    "commit": "404046fffb90dc5b58cab2046e6714c5a4190454",
+    "short_commit": "404046f",
     "branch": "master",
     "tags": [
-      "0.1.22"
+      "0.1.23"
     ],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/au",
-    "commit_url": "https://github.com/i2mint/au/commit/a390d503913149c2edb3ac743162c1b3253aec1c",
+    "commit_url": "https://github.com/i2mint/au/commit/404046fffb90dc5b58cab2046e6714c5a4190454",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/au",
-    "sha": "4cd34eb014385b20dd3158691d5bfa7c331496c3",
+    "sha": "30eebaa606f7a419ec250c90002a9d234432fb7b",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51362063740",
-    "run_url": "https://github.com/i2mint/au/actions/runs/51362063740",
+    "run_id": "51372968222",
+    "run_url": "https://github.com/i2mint/au/actions/runs/51372968222",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.28",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -62,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.22",
+    "latest": "0.1.23",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/au && cd au\ngit checkout a390d503913149c2edb3ac743162c1b3253aec1c\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/au && cd au\ngit checkout 404046fffb90dc5b58cab2046e6714c5a4190454\npip install \"epythet==0.2.28\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

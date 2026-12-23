@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 15:00 UTC** from commit a390d50 on branch master, for **au 0.1.22** (from pyproject.toml).
+This documentation was built on **2026-12-23 15:50 UTC** from commit 404046f on branch master, for **au 0.1.23** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | a390d503913149c2edb3ac743162c1b3253aec1c |
+| Commit              | 404046fffb90dc5b58cab2046e6714c5a4190454 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.22                                   |
+| Tags at this commit | 0.1.23                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/au             |
 
@@ -20,15 +20,15 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/au                                                                     |
-| Run          | 51362063740                                                                   |
+| Run          | 51372968222                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 4cd34eb014385b20dd3158691d5bfa7c331496c3 (in the history of the built commit) |
+| Event commit | 30eebaa606f7a419ec250c90002a9d234432fb7b (in the history of the built commit) |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.26  |
+| epythet  | 0.2.28  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -47,14 +47,14 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.22, the same as the documented version.
+Latest release: 0.1.23, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout a390d503913149c2edb3ac743162c1b3253aec1c
-pip install "epythet==0.2.26"
+git checkout 404046fffb90dc5b58cab2046e6714c5a4190454
+pip install "epythet==0.2.28"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
