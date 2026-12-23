@@ -1363,7 +1363,8 @@ class ProcessBackend(ComputationBackend):
         another thread has registered but not started yet.
         """
         for key, process in list(self._processes.items()):
-            if process.exitcode is not None:
+            ended = process.exitcode is not None
+            if ended and self._processes.get(key) is process:  # not relaunched since
                 self._processes.pop(key, None)
 
     def terminate(self, key: str) -> None:
