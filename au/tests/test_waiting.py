@@ -56,7 +56,9 @@ def _flask_client(store):
     pytest.importorskip("flask")
     from au.http import mk_flask_interface
 
-    return mk_flask_interface([], backend=ThreadBackend(store), store=store).test_client()
+    return mk_flask_interface(
+        [], backend=ThreadBackend(store), store=store
+    ).test_client()
 
 
 def _json(response):
@@ -83,7 +85,9 @@ def test_wait_reports_a_cancelled_task_as_cancelled():
     assert (body["status"], body["error"]) == ("cancelled", "changed my mind")
 
 
-@pytest.mark.parametrize("status", [ComputationStatus.PENDING, ComputationStatus.RUNNING])
+@pytest.mark.parametrize(
+    "status", [ComputationStatus.PENDING, ComputationStatus.RUNNING]
+)
 def test_a_wait_without_a_timeout_has_a_limit(tmp_path, monkeypatch, status):
     """The task may never end; a FileSystemStore shows an unknown id as PENDING."""
     monkeypatch.setattr(http, "_DFLT_WAIT_SECONDS", 0.05)
