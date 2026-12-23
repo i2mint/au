@@ -1,0 +1,47 @@
+{
+  "collection_duration_seconds": 5.950818300247192,
+  "commit_message": "async_task waits for the end; waits over HTTP have a limit (#49)\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "dbb0de4a70911acf298305b91310353627884c7c",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 36414,
+      "comment_lines_ratio": 0.06578445807401519,
+      "docs_lines": 43881,
+      "empty_lines": 72369,
+      "empty_lines_ratio": 0.13073970028995457,
+      "files_analyzed": 1352,
+      "function_lines": 333214,
+      "function_lines_ratio": 0.6019745815531087,
+      "mean_lines_per_function": 16.03455079158847,
+      "num_classes": 3058,
+      "num_functions": 20781,
+      "pypi_version": "0.1.23",
+      "total_lines": 553535
+    },
+    "wily": {
+      "cyclomatic_avg": 0.0,
+      "error": "wily build failed: \u001b[31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'\u001b[0m\n",
+      "files_analyzed": 0,
+      "maintainability_index": 0.0,
+      "total_loc": 0
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T15:52:04Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51373765327",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-23T15:53:06.111725Z",
+  "workflow_status": {}
+}
