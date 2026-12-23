@@ -1,23 +1,23 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T15:34:41.842465Z
+timestamp,2026-12-23T15:34:48.441334Z
 commit_sha,53f2b3f5b49d43bbb2f9c3c9a471ac10cc782eed
 commit_message,"Forget an ended process only if its key was not relaunched; document JSON results
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,20779
-metrics.umpyre_stats.num_classes,3058
-metrics.umpyre_stats.total_lines,553513
-metrics.umpyre_stats.empty_lines,72364
-metrics.umpyre_stats.comment_lines,36414
-metrics.umpyre_stats.docs_lines,43877
-metrics.umpyre_stats.function_lines,333189
-metrics.umpyre_stats.empty_lines_ratio,0.13073586347565458
-metrics.umpyre_stats.comment_lines_ratio,0.06578707275167882
-metrics.umpyre_stats.function_lines_ratio,0.6019533416559322
-metrics.umpyre_stats.mean_lines_per_function,16.03489099571683
-metrics.umpyre_stats.files_analyzed,1352
+metrics.umpyre_stats.num_functions,20839
+metrics.umpyre_stats.num_classes,3049
+metrics.umpyre_stats.total_lines,555895
+metrics.umpyre_stats.empty_lines,72579
+metrics.umpyre_stats.comment_lines,36836
+metrics.umpyre_stats.docs_lines,44084
+metrics.umpyre_stats.function_lines,335359
+metrics.umpyre_stats.empty_lines_ratio,0.13056242635749557
+metrics.umpyre_stats.comment_lines_ratio,0.0662643125050594
+metrics.umpyre_stats.function_lines_ratio,0.6032775973879959
+metrics.umpyre_stats.mean_lines_per_function,16.092854743509765
+metrics.umpyre_stats.files_analyzed,1343
 metrics.umpyre_stats.pypi_version,0.1.22
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-23T15:26:26Z
@@ -38,4 +38,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,5.0530173778533936
+collection_duration_seconds,7.113891839981079
