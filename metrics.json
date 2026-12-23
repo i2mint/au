@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 6.707631826400757,
-  "commit_message": "HTTP routes pass a request's arguments to the function only\n\nThe FastAPI and Flask task routes now submit a request's `args` and\n`kwargs` as data, through a private `_submit` that `submit_task` also\nuses. Every name in a request's `kwargs` (`key`, `store`, `backend`,\n`retry_policy` included) reaches the registered function; the task id,\nstore and backend are always the service's own.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>",
-  "commit_sha": "0aa863bc3888a835fd280284d0baeb1dca8a2281",
+  "collection_duration_seconds": 7.163189649581909,
+  "commit_message": "Merge f069ff981df794618ca6099cdf62489ea403a7c9 into 5e3bf593984cd9a5ffae4685f9cee400b0f5171b",
+  "commit_sha": "95dd37c0cafe8660d96daaf85d4812760d8c7398",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -12,18 +12,18 @@
     },
     "umpyre_stats": {
       "comment_lines": 36414,
-      "comment_lines_ratio": 0.06579028195835125,
+      "comment_lines_ratio": 0.0657892121880053,
       "docs_lines": 43869,
       "empty_lines": 72361,
-      "empty_lines_ratio": 0.13073682080486226,
+      "empty_lines_ratio": 0.13073469498369453,
       "files_analyzed": 1352,
-      "function_lines": 333170,
-      "function_lines_ratio": 0.601948378098091,
-      "mean_lines_per_function": 16.034748291462122,
+      "function_lines": 333172,
+      "function_lines_ratio": 0.6019422036332758,
+      "mean_lines_per_function": 16.034844547117142,
       "num_classes": 3058,
       "num_functions": 20778,
       "pypi_version": "0.1.21",
-      "total_lines": 553486
+      "total_lines": 553495
     },
     "wily": {
       "cyclomatic_avg": 0.0,
@@ -42,6 +42,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-23T14:51:45.016611Z",
+  "timestamp": "2026-12-23T14:55:33.491851Z",
   "workflow_status": {}
 }
