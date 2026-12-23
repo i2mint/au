@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T14:57:27.655236Z
+timestamp,2026-12-23T14:57:38.060723Z
 commit_sha,4cd34eb014385b20dd3158691d5bfa7c331496c3
 commit_message,"HTTP routes pass a request's arguments to the function only (#46)
 
@@ -10,18 +10,18 @@ Behaviour change: a key, store, backend or retry_policy among those kwargs now r
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,20778
-metrics.umpyre_stats.num_classes,3058
-metrics.umpyre_stats.total_lines,553495
-metrics.umpyre_stats.empty_lines,72361
-metrics.umpyre_stats.comment_lines,36414
-metrics.umpyre_stats.docs_lines,43869
-metrics.umpyre_stats.function_lines,333172
-metrics.umpyre_stats.empty_lines_ratio,0.13073469498369453
-metrics.umpyre_stats.comment_lines_ratio,0.0657892121880053
-metrics.umpyre_stats.function_lines_ratio,0.6019422036332758
-metrics.umpyre_stats.mean_lines_per_function,16.034844547117142
-metrics.umpyre_stats.files_analyzed,1352
+metrics.umpyre_stats.num_functions,20838
+metrics.umpyre_stats.num_classes,3049
+metrics.umpyre_stats.total_lines,555877
+metrics.umpyre_stats.empty_lines,72576
+metrics.umpyre_stats.comment_lines,36836
+metrics.umpyre_stats.docs_lines,44076
+metrics.umpyre_stats.function_lines,335342
+metrics.umpyre_stats.empty_lines_ratio,0.13056125725655135
+metrics.umpyre_stats.comment_lines_ratio,0.0662664582272697
+metrics.umpyre_stats.function_lines_ratio,0.6032665499741849
+metrics.umpyre_stats.mean_lines_per_function,16.092811210288897
+metrics.umpyre_stats.files_analyzed,1343
 metrics.umpyre_stats.pypi_version,0.1.21
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-23T14:55:41Z
@@ -42,4 +42,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,5.786043643951416
+collection_duration_seconds,6.63504958152771
