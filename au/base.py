@@ -1253,7 +1253,7 @@ def _record_unless_cancelled(
         return _write_unless(store, key, result, keep=_CANCELLED)[1]
     except Exception as error:
         logger.warning(
-            f"Compare-and-set of {key} failed ({error!r}); writing its outcome as is"
+            f"Compare-and-set of {key} failed ({error!r}); trying a plain write"
         )
     store[key] = result
     return result
