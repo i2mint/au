@@ -1,36 +1,36 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:31:47.983611Z
-commit_sha,09b67e5154146968b35dd2eec0ff738eab0cf0a5
-commit_message,"A task whose process was killed has failed; an error need not have a text
+timestamp,2026-12-24T08:39:35.112993Z
+commit_sha,f81a15a5e4b95e09da8ea80354660c0b39cd50a5
+commit_message,"An error of the store is not one of the task
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,259
+metrics.umpyre_stats.num_functions,255
 metrics.umpyre_stats.num_classes,51
-metrics.umpyre_stats.total_lines,5718
-metrics.umpyre_stats.empty_lines,1037
-metrics.umpyre_stats.comment_lines,247
-metrics.umpyre_stats.docs_lines,1278
-metrics.umpyre_stats.function_lines,4330
-metrics.umpyre_stats.empty_lines_ratio,0.1813571178733823
-metrics.umpyre_stats.comment_lines_ratio,0.04319692200069954
-metrics.umpyre_stats.function_lines_ratio,0.7572577824414131
-metrics.umpyre_stats.mean_lines_per_function,16.71814671814672
+metrics.umpyre_stats.total_lines,5619
+metrics.umpyre_stats.empty_lines,1026
+metrics.umpyre_stats.comment_lines,248
+metrics.umpyre_stats.docs_lines,1258
+metrics.umpyre_stats.function_lines,4229
+metrics.umpyre_stats.empty_lines_ratio,0.1825947677522691
+metrics.umpyre_stats.comment_lines_ratio,0.04413596725395978
+metrics.umpyre_stats.function_lines_ratio,0.7526250222459513
+metrics.umpyre_stats.mean_lines_per_function,16.584313725490198
 metrics.umpyre_stats.files_analyzed,15
 metrics.umpyre_stats.pypi_version,0.1.25
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-24T08:27:24Z
+metrics.workflow_status.last_success_timestamp,2026-12-24T08:31:54Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51545306767
+metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51546066401
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,2.582450832072617
-metrics.wily.maintainability_index,53.49721299739161
-metrics.wily.total_loc,10394
-metrics.wily.files_analyzed,32
+metrics.wily.cyclomatic_avg,2.5694227769110762
+metrics.wily.maintainability_index,54.037851389562256
+metrics.wily.total_loc,10106
+metrics.wily.files_analyzed,31
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.2858517169952393
+collection_duration_seconds,1.3435685634613037
