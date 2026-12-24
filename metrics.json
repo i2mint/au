@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.5268278121948242,
-  "commit_message": "Flask answers for a failed or cancelled task as FastAPI does (#53)\n\n* Flask answers for a failed or cancelled task as FastAPI does\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* An error of the store is not one of the task\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "1e89905a7cf30a42d5cd902796b300a79481955b",
+  "collection_duration_seconds": 1.075834035873413,
+  "commit_message": "Try again when the store did not keep the end of a process\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "1f0fcd408c36b809cc28b6ac11f3efde61e00329",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,36 +11,36 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 248,
-      "comment_lines_ratio": 0.04413596725395978,
-      "docs_lines": 1258,
-      "empty_lines": 1026,
-      "empty_lines_ratio": 0.1825947677522691,
+      "comment_lines": 251,
+      "comment_lines_ratio": 0.04318651066758431,
+      "docs_lines": 1297,
+      "empty_lines": 1053,
+      "empty_lines_ratio": 0.18117687543014452,
       "files_analyzed": 15,
-      "function_lines": 4229,
-      "function_lines_ratio": 0.7526250222459513,
-      "mean_lines_per_function": 16.584313725490198,
-      "num_classes": 51,
-      "num_functions": 255,
-      "pypi_version": "0.1.26",
-      "total_lines": 5619
+      "function_lines": 4394,
+      "function_lines_ratio": 0.7560220233998624,
+      "mean_lines_per_function": 16.518796992481203,
+      "num_classes": 52,
+      "num_functions": 266,
+      "pypi_version": "0.1.27",
+      "total_lines": 5812
     },
     "wily": {
-      "cyclomatic_avg": 2.5694227769110762,
-      "files_analyzed": 31,
-      "maintainability_index": 54.037851389562256,
-      "total_loc": 10106
+      "cyclomatic_avg": 2.5699708454810497,
+      "files_analyzed": 32,
+      "maintainability_index": 52.99092240934452,
+      "total_loc": 10707
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-24T08:41:11Z",
+      "last_success_timestamp": "2026-12-24T08:44:31Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/au/actions/runs/51547603256",
+      "run_url": "https://github.com/i2mint/au/actions/runs/51548246280",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:42:52.788221Z",
+  "timestamp": "2026-12-24T08:49:17.661808Z",
   "workflow_status": {}
 }

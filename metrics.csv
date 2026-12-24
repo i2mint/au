@@ -1,46 +1,36 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:42:52.788221Z
-commit_sha,1e89905a7cf30a42d5cd902796b300a79481955b
-commit_message,"Flask answers for a failed or cancelled task as FastAPI does (#53)
+timestamp,2026-12-24T08:49:17.661808Z
+commit_sha,1f0fcd408c36b809cc28b6ac11f3efde61e00329
+commit_message,"Try again when the store did not keep the end of a process
 
-* Flask answers for a failed or cancelled task as FastAPI does
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-
-* An error of the store is not one of the task
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
-
----------
-
-Co-authored-by: Claude Opus 5.6 <noreply@anthropic.com>"
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,255
-metrics.umpyre_stats.num_classes,51
-metrics.umpyre_stats.total_lines,5619
-metrics.umpyre_stats.empty_lines,1026
-metrics.umpyre_stats.comment_lines,248
-metrics.umpyre_stats.docs_lines,1258
-metrics.umpyre_stats.function_lines,4229
-metrics.umpyre_stats.empty_lines_ratio,0.1825947677522691
-metrics.umpyre_stats.comment_lines_ratio,0.04413596725395978
-metrics.umpyre_stats.function_lines_ratio,0.7526250222459513
-metrics.umpyre_stats.mean_lines_per_function,16.584313725490198
+metrics.umpyre_stats.num_functions,266
+metrics.umpyre_stats.num_classes,52
+metrics.umpyre_stats.total_lines,5812
+metrics.umpyre_stats.empty_lines,1053
+metrics.umpyre_stats.comment_lines,251
+metrics.umpyre_stats.docs_lines,1297
+metrics.umpyre_stats.function_lines,4394
+metrics.umpyre_stats.empty_lines_ratio,0.18117687543014452
+metrics.umpyre_stats.comment_lines_ratio,0.04318651066758431
+metrics.umpyre_stats.function_lines_ratio,0.7560220233998624
+metrics.umpyre_stats.mean_lines_per_function,16.518796992481203
 metrics.umpyre_stats.files_analyzed,15
-metrics.umpyre_stats.pypi_version,0.1.26
+metrics.umpyre_stats.pypi_version,0.1.27
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-24T08:41:11Z
+metrics.workflow_status.last_success_timestamp,2026-12-24T08:44:31Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51547603256
+metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51548246280
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,2.5694227769110762
-metrics.wily.maintainability_index,54.037851389562256
-metrics.wily.total_loc,10106
-metrics.wily.files_analyzed,31
+metrics.wily.cyclomatic_avg,2.5699708454810497
+metrics.wily.maintainability_index,52.99092240934452
+metrics.wily.total_loc,10707
+metrics.wily.files_analyzed,32
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.5268278121948242
+collection_duration_seconds,1.075834035873413
