@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.4736175537109375,
-  "commit_message": "Merge 1f0fcd408c36b809cc28b6ac11f3efde61e00329 into 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35",
-  "commit_sha": "cf2e9ff845830694c484c6e936601e261a79b33f",
+  "collection_duration_seconds": 1.20694899559021,
+  "commit_message": "The stores of the tests can be sent to a spawned process\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "7072fad04dea44ded8e1bf5ddec55e3ce50677cf",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -26,21 +26,21 @@
       "total_lines": 5812
     },
     "wily": {
-      "cyclomatic_avg": 2.5699708454810497,
+      "cyclomatic_avg": 2.5547550432276656,
       "files_analyzed": 32,
-      "maintainability_index": 52.99092240934452,
-      "total_loc": 10707
+      "maintainability_index": 52.95826802956261,
+      "total_loc": 10717
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-24T08:49:31Z",
+      "last_success_timestamp": "2026-12-24T08:49:43Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/au/actions/runs/51548989457",
+      "run_url": "https://github.com/i2mint/au/actions/runs/51548997984",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:49:36.358073Z",
+  "timestamp": "2026-12-24T08:51:29.973043Z",
   "workflow_status": {}
 }
