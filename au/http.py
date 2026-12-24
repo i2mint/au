@@ -44,6 +44,7 @@ from au.base import (
     ComputationResult,
     ComputationBackend,
     ComputationStore,
+    _value_of,
     moment_iso,
 )
 from au.api import (
@@ -149,23 +150,34 @@ def _timing(result: ComputationResult) -> dict[str, Any]:
 
 def _outcome(
     task_id: str, store: ComputationStore, *, wait: bool, timeout: Optional[float]
-) -> tuple[ComputationStatus, Any, Optional[str]]:
-    """``(status, result, error)`` of a task: at once, or with ``wait`` when it ends (a
-    ``TimeoutError`` if it does not within ``timeout`` seconds, or 30)."""
+) -> dict[str, Any]:
+    """What a task's result route answers, at once or with ``wait`` when it ends (a
+    ``TimeoutError`` if it does not within ``timeout`` seconds, or 30). All of it is
+    from one record; an error of the store itself is raised."""
     handle = ComputationHandle(task_id, store)
-    if not wait:
-        status = handle.get_status()
-        if status in (ComputationStatus.PENDING, ComputationStatus.RUNNING):
-            return status, None, None
-    try:
-        value = handle.get_result(timeout=_wait_seconds(timeout) if wait else 0)
-    except TimeoutError:
-        raise
-    except ComputationCancelledError as e:
-        return ComputationStatus.CANCELLED, None, str(e)
-    except Exception as e:
-        return ComputationStatus.FAILED, None, str(e)
-    return ComputationStatus.COMPLETED, value, None
+    if wait:
+        try:
+            handle.get_result(timeout=_wait_seconds(timeout))
+        except (RuntimeError, ComputationCancelledError):
+            pass  # it ended: the record says how
+    return _answer(task_id, handle._current())
+
+
+def _answer(task_id: str, record: ComputationResult) -> dict[str, Any]:
+    """The fields of a :class:`TaskResultResponse` for a task's ``record``."""
+    value = error = None
+    if record.is_ready:
+        try:
+            value = _value_of(record)
+        except (RuntimeError, ComputationCancelledError) as e:
+            error = str(e)
+    return {
+        "task_id": task_id,
+        "status": record.status.value,
+        "result": value,
+        "error": error,
+        **_timing(record),
+    }
 
 
 def mk_http_interface(
@@ -299,20 +311,13 @@ def mk_http_interface(
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
         try:
             try:
-                status, result_value, error = _outcome(
-                    task_id, _store, wait=wait, timeout=timeout
-                )
+                answer = _outcome(task_id, _store, wait=wait, timeout=timeout)
             except TimeoutError:
-                status = ComputationHandle(task_id, _store).get_status()
-                result_value, error = None, "Timeout while waiting for result"
-
-            return TaskResultResponse(
-                task_id=task_id,
-                status=status.value,
-                result=result_value,
-                error=error,
-                **_timing(_store[task_id]),
-            )
+                record = ComputationHandle(task_id, _store)._current()
+                answer = _answer(task_id, record)
+                if not record.is_ready:
+                    answer["error"] = "Timeout while waiting for result"
+            return TaskResultResponse(**answer)
 
         except KeyError:
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
@@ -502,22 +507,13 @@ def mk_flask_interface(
             return jsonify({"error": "Task not found"}), 404
 
         try:
-            status, result_value, error = _outcome(
-                task_id, _store, wait=wait, timeout=timeout
-            )
-            return jsonify(
-                {
-                    "task_id": task_id,
-                    "status": status.value,
-                    "result": result_value,
-                    "error": error,
-                    **_timing(_store[task_id]),
-                }
-            )
+            return jsonify(_outcome(task_id, _store, wait=wait, timeout=timeout))
         except KeyError:
             return jsonify({"error": "Task not found"}), 404
         except TimeoutError:
             return jsonify({"error": "Timeout"}), 408
+        except Exception as e:  # of the store, or a result that is not JSON
+            return jsonify({"error": str(e)}), 500
 
     return app
 

@@ -21,9 +21,9 @@ RECORDS = {
 }
 
 
-def _get(framework, url):
+def _get(framework, url, *, mk_store=InMemoryStore):
     pytest.importorskip(framework)
-    store = InMemoryStore()
+    store = mk_store()
     store.update(RECORDS)
     if framework == "flask":
         app = http.mk_flask_interface([], SyncTestBackend(), store)
@@ -71,3 +71,19 @@ def test_a_wait_that_is_over_keeps_its_answers():
     assert (code, body["status"]) == (200, "running")
     assert body["error"] == "Timeout while waiting for result"
     assert _get("flask", url)[0] == 408
+
+
+class _Unreachable(InMemoryStore):
+    def __getitem__(self, key):
+        raise ConnectionError("reset by peer")
+
+    def __contains__(self, key):
+        return True
+
+
+@pytest.mark.parametrize("wait", ["", "?wait=true"])
+@pytest.mark.parametrize("framework", ["fastapi", "flask"])
+def test_an_error_of_the_store_is_not_one_of_the_task(framework, wait):
+    code, body = _get(framework, f"/tasks/done/result{wait}", mk_store=_Unreachable)
+    assert code == 500
+    assert "reset by peer" in str(body)
