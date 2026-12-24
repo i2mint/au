@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.2054524421691895,
-  "commit_message": "Validate store keys (#52)\n\nFileSystemStore checks that a key names a file of its folder. A key that does not\nraises an error that is both a ValueError and a KeyError.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "30fddb56afb39dd899321495f8426318a36a4209",
+  "collection_duration_seconds": 1.3492321968078613,
+  "commit_message": "Merge dcd5d1e721430c199da04e6e4d18c68badd08152 into 71a79fe7608560bfac33e62b6163744347fcc4de",
+  "commit_sha": "f6f7f5e2618993bc9781b3f29ec20c8c4fb7c017",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -11,36 +11,36 @@
       "statements_total": 0
     },
     "umpyre_stats": {
-      "comment_lines": 251,
-      "comment_lines_ratio": 0.044527230796522974,
-      "docs_lines": 1253,
+      "comment_lines": 248,
+      "comment_lines_ratio": 0.044143823424706304,
+      "docs_lines": 1255,
       "empty_lines": 1023,
-      "empty_lines_ratio": 0.18147951037786056,
+      "empty_lines_ratio": 0.1820932716269135,
       "files_analyzed": 15,
-      "function_lines": 4310,
-      "function_lines_ratio": 0.7645910945538407,
-      "mean_lines_per_function": 17.103174603174605,
+      "function_lines": 4249,
+      "function_lines_ratio": 0.7563189747241011,
+      "mean_lines_per_function": 16.794466403162055,
       "num_classes": 51,
-      "num_functions": 252,
-      "pypi_version": "0.1.25",
-      "total_lines": 5637
+      "num_functions": 253,
+      "pypi_version": "0.1.26",
+      "total_lines": 5618
     },
     "wily": {
-      "cyclomatic_avg": 2.5714285714285716,
-      "files_analyzed": 30,
-      "maintainability_index": 54.3292278132151,
-      "total_loc": 10035
+      "cyclomatic_avg": 2.584251968503937,
+      "files_analyzed": 31,
+      "maintainability_index": 54.12791935501727,
+      "total_loc": 10089
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-24T08:17:57Z",
+      "last_success_timestamp": "2026-12-24T08:22:20Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/au/actions/runs/51543832546",
+      "run_url": "https://github.com/i2mint/au/actions/runs/51544602877",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:20:38.291407Z",
+  "timestamp": "2026-12-24T08:27:15.774963Z",
   "workflow_status": {}
 }
