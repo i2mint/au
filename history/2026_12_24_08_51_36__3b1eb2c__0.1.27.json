@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.5076234340667725,
+  "commit_message": "Merge 7072fad04dea44ded8e1bf5ddec55e3ce50677cf into 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35",
+  "commit_sha": "3b1eb2c84a10d5f8265acd1bf1fb4a4f71c2087f",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 251,
+      "comment_lines_ratio": 0.04318651066758431,
+      "docs_lines": 1297,
+      "empty_lines": 1053,
+      "empty_lines_ratio": 0.18117687543014452,
+      "files_analyzed": 15,
+      "function_lines": 4394,
+      "function_lines_ratio": 0.7560220233998624,
+      "mean_lines_per_function": 16.518796992481203,
+      "num_classes": 52,
+      "num_functions": 266,
+      "pypi_version": "0.1.27",
+      "total_lines": 5812
+    },
+    "wily": {
+      "cyclomatic_avg": 2.5547550432276656,
+      "files_analyzed": 32,
+      "maintainability_index": 52.95826802956261,
+      "total_loc": 10717
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-24T08:49:43Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51548997984",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T08:51:35.644521Z",
+  "workflow_status": {}
+}
