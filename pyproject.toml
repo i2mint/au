@@ -76,6 +76,10 @@ dev = [
     "isort>=5.12.0",
     "mypy>=1.5.0",
     "pylint>=2.17.0",
+    # The HTTP tests, which skip without them
+    "fastapi>=0.104.0",
+    "flask>=3.0.0",
+    "httpx",
 ]
 
 # Testing dependencies

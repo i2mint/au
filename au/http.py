@@ -415,6 +415,20 @@ except ImportError:
     HAS_FLASK = False
 
 
+def _submission_problem(data: Any) -> Optional[str]:
+    """What is malformed in the JSON body of a submission, or None: what the
+    FastAPI interface asks with ``TaskSubmitRequest``."""
+    if not isinstance(data, dict):
+        return "The body must be a JSON object"
+    if not isinstance(data.get("function_name"), str):
+        return "function_name must be a string"
+    if not isinstance(data.get("args", []), list):
+        return "args must be a list"
+    if not isinstance(data.get("kwargs", {}), dict):
+        return "kwargs must be an object"
+    return None
+
+
 def mk_flask_interface(
     functions: Optional[list[Callable]] = None,
     backend: Optional[ComputationBackend] = None,
@@ -463,7 +477,10 @@ def mk_flask_interface(
     @app.route("/tasks", methods=["POST"])
     def submit():
         data = request.get_json()
-        func_name = data.get("function_name")
+        problem = _submission_problem(data)
+        if problem is not None:
+            return jsonify({"error": problem}), 400
+        func_name = data["function_name"]
 
         if func_name not in registered_functions:
             return jsonify({"error": "Function not registered"}), 404

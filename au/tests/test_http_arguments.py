@@ -99,3 +99,35 @@ def test_kwargs_that_are_not_a_mapping_are_refused():
 
     with pytest.raises(TypeError, match="mapping"):
         _submit(echo, (), [("a", 1)], backend=SyncTestBackend())
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        1,
+        [],
+        ["function_name"],
+        "echo",
+        {},
+        {"function_name": None},
+        {"function_name": ["echo"]},
+        {"function_name": {"echo": 1}},
+        {"function_name": "echo", "args": None},
+        {"function_name": "echo", "args": "abc"},
+        {"function_name": "echo", "args": {"a": 1}},
+        {"function_name": "echo", "kwargs": None},
+        {"function_name": "echo", "kwargs": "abc"},
+        {"function_name": "echo", "kwargs": [["a", 1]]},
+        {"function_name": "no_such", "args": None},
+    ],
+)
+def test_a_malformed_submission_is_the_clients_error(post, tmp_path, body):
+    store = FileSystemStore(tmp_path / "store")
+    _, response = post(store, body)
+    assert response.status_code == (400 if hasattr(response, "get_json") else 422)
+    assert list(store) == []
+
+
+def test_a_well_formed_submission_of_an_unknown_function_is_404(post, tmp_path):
+    _, response = post(FileSystemStore(tmp_path), {"function_name": "no_such"})
+    assert response.status_code == 404
