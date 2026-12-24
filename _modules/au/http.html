@@ -584,174 +584,191 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="415">    <span class="n">HAS_FLASK</span> <span class="o">=</span> <span class="kc">False</span>
 </span><span data-line="416">
 </span><span data-line="417">
+</span><span data-line="418"><span class="k">def</span><span class="w"> </span><span class="nf">_submission_problem</span><span class="p">(</span><span class="n">data</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="419"><span class="w">    </span><span class="sd">"""What is malformed in the JSON body of a submission, or None: what the</span>
+</span><span data-line="420"><span class="sd">    FastAPI interface asks with ``TaskSubmitRequest``."""</span>
+</span><span data-line="421">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="422">        <span class="k">return</span> <span class="s2">"The body must be a JSON object"</span>
+</span><span data-line="423">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"function_name"</span><span class="p">),</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="424">        <span class="k">return</span> <span class="s2">"function_name must be a string"</span>
+</span><span data-line="425">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"args"</span><span class="p">,</span> <span class="p">[]),</span> <span class="nb">list</span><span class="p">):</span>
+</span><span data-line="426">        <span class="k">return</span> <span class="s2">"args must be a list"</span>
+</span><span data-line="427">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kwargs"</span><span class="p">,</span> <span class="p">{}),</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span data-line="428">        <span class="k">return</span> <span class="s2">"kwargs must be an object"</span>
+</span><span data-line="429">    <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="430">
+</span><span data-line="431">
 <div class="viewcode-block" id="mk_flask_interface">
 <a class="viewcode-back" href="../../_autosummary/au.http.html#au.mk_flask_interface">[docs]</a>
-</span><span data-line="418"><span class="k">def</span><span class="w"> </span><span class="nf">mk_flask_interface</span><span class="p">(</span>
-</span><span data-line="419">    <span class="n">functions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="420">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="421">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="422"><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Flask"</span><span class="p">:</span>
-</span><span data-line="423"><span class="w">    </span><span class="sd">"""Create a Flask application for task management.</span>
-</span><span data-line="424">
-</span><span data-line="425"><span class="sd">    Args:</span>
-</span><span data-line="426"><span class="sd">        functions: Optional list of functions to register</span>
-</span><span data-line="427"><span class="sd">        backend: Optional backend</span>
-</span><span data-line="428"><span class="sd">        store: Optional store</span>
-</span><span data-line="429">
-</span><span data-line="430"><span class="sd">    Returns:</span>
-</span><span data-line="431"><span class="sd">        Flask application instance</span>
-</span><span data-line="432">
-</span><span data-line="433"><span class="sd">    Raises:</span>
-</span><span data-line="434"><span class="sd">        ImportError: If Flask is not installed</span>
-</span><span data-line="435"><span class="sd">    """</span>
-</span><span data-line="436">    <span class="k">if</span> <span class="ow">not</span> <span class="n">HAS_FLASK</span><span class="p">:</span>
-</span><span data-line="437">        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
-</span><span data-line="438">            <span class="s2">"Flask is required for Flask interface. Install with: pip install au[flask]"</span>
-</span><span data-line="439">        <span class="p">)</span>
-</span><span data-line="440">
-</span><span data-line="441">    <span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">jsonify</span>
-</span><span data-line="442">
-</span><span data-line="443">    <span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
-</span><span data-line="444">
-</span><span data-line="445">    <span class="c1"># Store registered functions</span>
-</span><span data-line="446">    <span class="n">registered_functions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span data-line="447">    <span class="k">if</span> <span class="n">functions</span><span class="p">:</span>
-</span><span data-line="448">        <span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">:</span>
-</span><span data-line="449">            <span class="n">registered_functions</span><span class="p">[</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span>
-</span><span data-line="450">
-</span><span data-line="451">    <span class="n">_backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
-</span><span data-line="452">    <span class="n">_store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="453">
-</span><span data-line="454">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-</span><span data-line="455">    <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
-</span><span data-line="456">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
-</span><span data-line="457">            <span class="p">{</span>
-</span><span data-line="458">                <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"AU Task API (Flask)"</span><span class="p">,</span>
-</span><span data-line="459">                <span class="s2">"registered_functions"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">registered_functions</span><span class="o">.</span><span class="n">keys</span><span class="p">()),</span>
-</span><span data-line="460">            <span class="p">}</span>
-</span><span data-line="461">        <span class="p">)</span>
-</span><span data-line="462">
-</span><span data-line="463">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/tasks"</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
-</span><span data-line="464">    <span class="k">def</span><span class="w"> </span><span class="nf">submit</span><span class="p">():</span>
-</span><span data-line="465">        <span class="n">data</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">get_json</span><span class="p">()</span>
-</span><span data-line="466">        <span class="n">func_name</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"function_name"</span><span class="p">)</span>
+</span><span data-line="432"><span class="k">def</span><span class="w"> </span><span class="nf">mk_flask_interface</span><span class="p">(</span>
+</span><span data-line="433">    <span class="n">functions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="434">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="435">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="436"><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Flask"</span><span class="p">:</span>
+</span><span data-line="437"><span class="w">    </span><span class="sd">"""Create a Flask application for task management.</span>
+</span><span data-line="438">
+</span><span data-line="439"><span class="sd">    Args:</span>
+</span><span data-line="440"><span class="sd">        functions: Optional list of functions to register</span>
+</span><span data-line="441"><span class="sd">        backend: Optional backend</span>
+</span><span data-line="442"><span class="sd">        store: Optional store</span>
+</span><span data-line="443">
+</span><span data-line="444"><span class="sd">    Returns:</span>
+</span><span data-line="445"><span class="sd">        Flask application instance</span>
+</span><span data-line="446">
+</span><span data-line="447"><span class="sd">    Raises:</span>
+</span><span data-line="448"><span class="sd">        ImportError: If Flask is not installed</span>
+</span><span data-line="449"><span class="sd">    """</span>
+</span><span data-line="450">    <span class="k">if</span> <span class="ow">not</span> <span class="n">HAS_FLASK</span><span class="p">:</span>
+</span><span data-line="451">        <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
+</span><span data-line="452">            <span class="s2">"Flask is required for Flask interface. Install with: pip install au[flask]"</span>
+</span><span data-line="453">        <span class="p">)</span>
+</span><span data-line="454">
+</span><span data-line="455">    <span class="kn">from</span><span class="w"> </span><span class="nn">flask</span><span class="w"> </span><span class="kn">import</span> <span class="n">Flask</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="n">jsonify</span>
+</span><span data-line="456">
+</span><span data-line="457">    <span class="n">app</span> <span class="o">=</span> <span class="n">Flask</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+</span><span data-line="458">
+</span><span data-line="459">    <span class="c1"># Store registered functions</span>
+</span><span data-line="460">    <span class="n">registered_functions</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="461">    <span class="k">if</span> <span class="n">functions</span><span class="p">:</span>
+</span><span data-line="462">        <span class="k">for</span> <span class="n">func</span> <span class="ow">in</span> <span class="n">functions</span><span class="p">:</span>
+</span><span data-line="463">            <span class="n">registered_functions</span><span class="p">[</span><span class="n">func</span><span class="o">.</span><span class="vm">__name__</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span>
+</span><span data-line="464">
+</span><span data-line="465">    <span class="n">_backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
+</span><span data-line="466">    <span class="n">_store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
 </span><span data-line="467">
-</span><span data-line="468">        <span class="k">if</span> <span class="n">func_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">registered_functions</span><span class="p">:</span>
-</span><span data-line="469">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Function not registered"</span><span class="p">}),</span> <span class="mi">404</span>
-</span><span data-line="470">
-</span><span data-line="471">        <span class="n">func</span> <span class="o">=</span> <span class="n">registered_functions</span><span class="p">[</span><span class="n">func_name</span><span class="p">]</span>
-</span><span data-line="472">        <span class="n">args</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"args"</span><span class="p">,</span> <span class="p">[])</span>
-</span><span data-line="473">        <span class="n">kwargs</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kwargs"</span><span class="p">,</span> <span class="p">{})</span>
-</span><span data-line="474">
-</span><span data-line="475">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="476">            <span class="n">task_id</span> <span class="o">=</span> <span class="n">_submit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">_backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span><span class="p">)</span>
-</span><span data-line="477">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"pending"</span><span class="p">}),</span> <span class="mi">202</span>
-</span><span data-line="478">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="479">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)}),</span> <span class="mi">500</span>
-</span><span data-line="480">
-</span><span data-line="481">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/tasks/&lt;task_id&gt;/status"</span><span class="p">)</span>
-</span><span data-line="482">    <span class="k">def</span><span class="w"> </span><span class="nf">status</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
-</span><span data-line="483">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="484">            <span class="n">record</span> <span class="o">=</span> <span class="n">_store</span><span class="p">[</span><span class="n">task_id</span><span class="p">]</span>
-</span><span data-line="485">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
-</span><span data-line="486">                <span class="p">{</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">_timing</span><span class="p">(</span><span class="n">record</span><span class="p">)}</span>
-</span><span data-line="487">            <span class="p">)</span>
-</span><span data-line="488">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-</span><span data-line="489">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Task not found"</span><span class="p">}),</span> <span class="mi">404</span>
-</span><span data-line="490">
-</span><span data-line="491">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/tasks/&lt;task_id&gt;/result"</span><span class="p">)</span>
-</span><span data-line="492">    <span class="k">def</span><span class="w"> </span><span class="nf">result</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
-</span><span data-line="493">        <span class="n">wait</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wait"</span><span class="p">,</span> <span class="s2">"false"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"true"</span>
-</span><span data-line="494">        <span class="n">timeout</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timeout"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
-</span><span data-line="495">        <span class="k">if</span> <span class="n">task_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_store</span><span class="p">:</span>  <span class="c1"># else a handle waits on it as PENDING</span>
-</span><span data-line="496">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Task not found"</span><span class="p">}),</span> <span class="mi">404</span>
+</span><span data-line="468">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+</span><span data-line="469">    <span class="k">def</span><span class="w"> </span><span class="nf">root</span><span class="p">():</span>
+</span><span data-line="470">        <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+</span><span data-line="471">            <span class="p">{</span>
+</span><span data-line="472">                <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"AU Task API (Flask)"</span><span class="p">,</span>
+</span><span data-line="473">                <span class="s2">"registered_functions"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">registered_functions</span><span class="o">.</span><span class="n">keys</span><span class="p">()),</span>
+</span><span data-line="474">            <span class="p">}</span>
+</span><span data-line="475">        <span class="p">)</span>
+</span><span data-line="476">
+</span><span data-line="477">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/tasks"</span><span class="p">,</span> <span class="n">methods</span><span class="o">=</span><span class="p">[</span><span class="s2">"POST"</span><span class="p">])</span>
+</span><span data-line="478">    <span class="k">def</span><span class="w"> </span><span class="nf">submit</span><span class="p">():</span>
+</span><span data-line="479">        <span class="n">data</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">get_json</span><span class="p">()</span>
+</span><span data-line="480">        <span class="n">problem</span> <span class="o">=</span> <span class="n">_submission_problem</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span><span data-line="481">        <span class="k">if</span> <span class="n">problem</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="482">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="n">problem</span><span class="p">}),</span> <span class="mi">400</span>
+</span><span data-line="483">        <span class="n">func_name</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"function_name"</span><span class="p">]</span>
+</span><span data-line="484">
+</span><span data-line="485">        <span class="k">if</span> <span class="n">func_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">registered_functions</span><span class="p">:</span>
+</span><span data-line="486">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Function not registered"</span><span class="p">}),</span> <span class="mi">404</span>
+</span><span data-line="487">
+</span><span data-line="488">        <span class="n">func</span> <span class="o">=</span> <span class="n">registered_functions</span><span class="p">[</span><span class="n">func_name</span><span class="p">]</span>
+</span><span data-line="489">        <span class="n">args</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"args"</span><span class="p">,</span> <span class="p">[])</span>
+</span><span data-line="490">        <span class="n">kwargs</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"kwargs"</span><span class="p">,</span> <span class="p">{})</span>
+</span><span data-line="491">
+</span><span data-line="492">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="493">            <span class="n">task_id</span> <span class="o">=</span> <span class="n">_submit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">_backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span><span class="p">)</span>
+</span><span data-line="494">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"pending"</span><span class="p">}),</span> <span class="mi">202</span>
+</span><span data-line="495">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="496">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)}),</span> <span class="mi">500</span>
 </span><span data-line="497">
-</span><span data-line="498">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="499">            <span class="k">if</span> <span class="n">wait</span><span class="p">:</span>
-</span><span data-line="500">                <span class="n">result_value</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span>
-</span><span data-line="501">                    <span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">_wait_seconds</span><span class="p">(</span><span class="n">timeout</span><span class="p">),</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span>
-</span><span data-line="502">                <span class="p">)</span>
-</span><span data-line="503">                <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
-</span><span data-line="504">                    <span class="p">{</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span> <span class="s2">"result"</span><span class="p">:</span> <span class="n">result_value</span><span class="p">}</span>
-</span><span data-line="505">                <span class="p">)</span>
-</span><span data-line="506">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="507">                <span class="n">status</span> <span class="o">=</span> <span class="n">get_status</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span><span class="p">)</span>
-</span><span data-line="508">                <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">:</span>
-</span><span data-line="509">                    <span class="n">result_value</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span><span class="p">)</span>
-</span><span data-line="510">                    <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
-</span><span data-line="511">                        <span class="p">{</span>
-</span><span data-line="512">                            <span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span>
-</span><span data-line="513">                            <span class="s2">"status"</span><span class="p">:</span> <span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
-</span><span data-line="514">                            <span class="s2">"result"</span><span class="p">:</span> <span class="n">result_value</span><span class="p">,</span>
-</span><span data-line="515">                        <span class="p">}</span>
-</span><span data-line="516">                    <span class="p">)</span>
-</span><span data-line="517">                <span class="k">else</span><span class="p">:</span>
-</span><span data-line="518">                    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">})</span>
-</span><span data-line="519">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-</span><span data-line="520">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Task not found"</span><span class="p">}),</span> <span class="mi">404</span>
-</span><span data-line="521">        <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
-</span><span data-line="522">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Timeout"</span><span class="p">}),</span> <span class="mi">408</span>
-</span><span data-line="523">
-</span><span data-line="524">    <span class="k">return</span> <span class="n">app</span></div>
+</span><span data-line="498">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/tasks/&lt;task_id&gt;/status"</span><span class="p">)</span>
+</span><span data-line="499">    <span class="k">def</span><span class="w"> </span><span class="nf">status</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
+</span><span data-line="500">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="501">            <span class="n">record</span> <span class="o">=</span> <span class="n">_store</span><span class="p">[</span><span class="n">task_id</span><span class="p">]</span>
+</span><span data-line="502">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+</span><span data-line="503">                <span class="p">{</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="n">record</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="o">**</span><span class="n">_timing</span><span class="p">(</span><span class="n">record</span><span class="p">)}</span>
+</span><span data-line="504">            <span class="p">)</span>
+</span><span data-line="505">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+</span><span data-line="506">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Task not found"</span><span class="p">}),</span> <span class="mi">404</span>
+</span><span data-line="507">
+</span><span data-line="508">    <span class="nd">@app</span><span class="o">.</span><span class="n">route</span><span class="p">(</span><span class="s2">"/tasks/&lt;task_id&gt;/result"</span><span class="p">)</span>
+</span><span data-line="509">    <span class="k">def</span><span class="w"> </span><span class="nf">result</span><span class="p">(</span><span class="n">task_id</span><span class="p">):</span>
+</span><span data-line="510">        <span class="n">wait</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"wait"</span><span class="p">,</span> <span class="s2">"false"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">"true"</span>
+</span><span data-line="511">        <span class="n">timeout</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"timeout"</span><span class="p">,</span> <span class="nb">type</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+</span><span data-line="512">        <span class="k">if</span> <span class="n">task_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_store</span><span class="p">:</span>  <span class="c1"># else a handle waits on it as PENDING</span>
+</span><span data-line="513">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Task not found"</span><span class="p">}),</span> <span class="mi">404</span>
+</span><span data-line="514">
+</span><span data-line="515">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="516">            <span class="k">if</span> <span class="n">wait</span><span class="p">:</span>
+</span><span data-line="517">                <span class="n">result_value</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span>
+</span><span data-line="518">                    <span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">_wait_seconds</span><span class="p">(</span><span class="n">timeout</span><span class="p">),</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span>
+</span><span data-line="519">                <span class="p">)</span>
+</span><span data-line="520">                <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+</span><span data-line="521">                    <span class="p">{</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"completed"</span><span class="p">,</span> <span class="s2">"result"</span><span class="p">:</span> <span class="n">result_value</span><span class="p">}</span>
+</span><span data-line="522">                <span class="p">)</span>
+</span><span data-line="523">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="524">                <span class="n">status</span> <span class="o">=</span> <span class="n">get_status</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span><span class="p">)</span>
+</span><span data-line="525">                <span class="k">if</span> <span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">:</span>
+</span><span data-line="526">                    <span class="n">result_value</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">_store</span><span class="p">)</span>
+</span><span data-line="527">                    <span class="k">return</span> <span class="n">jsonify</span><span class="p">(</span>
+</span><span data-line="528">                        <span class="p">{</span>
+</span><span data-line="529">                            <span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span>
+</span><span data-line="530">                            <span class="s2">"status"</span><span class="p">:</span> <span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+</span><span data-line="531">                            <span class="s2">"result"</span><span class="p">:</span> <span class="n">result_value</span><span class="p">,</span>
+</span><span data-line="532">                        <span class="p">}</span>
+</span><span data-line="533">                    <span class="p">)</span>
+</span><span data-line="534">                <span class="k">else</span><span class="p">:</span>
+</span><span data-line="535">                    <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"task_id"</span><span class="p">:</span> <span class="n">task_id</span><span class="p">,</span> <span class="s2">"status"</span><span class="p">:</span> <span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">})</span>
+</span><span data-line="536">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+</span><span data-line="537">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Task not found"</span><span class="p">}),</span> <span class="mi">404</span>
+</span><span data-line="538">        <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+</span><span data-line="539">            <span class="k">return</span> <span class="n">jsonify</span><span class="p">({</span><span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Timeout"</span><span class="p">}),</span> <span class="mi">408</span>
+</span><span data-line="540">
+</span><span data-line="541">    <span class="k">return</span> <span class="n">app</span></div>
 
-</span><span data-line="525">
-</span><span data-line="526">
-</span><span data-line="527"><span class="k">def</span><span class="w"> </span><span class="nf">_run_with_uvicorn</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="528">    <span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>  <span class="c1"># in the `http` extra, with FastAPI</span>
-</span><span data-line="529">
-</span><span data-line="530">    <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">)</span>
-</span><span data-line="531">
-</span><span data-line="532">
-</span><span data-line="533"><span class="k">def</span><span class="w"> </span><span class="nf">_run_with_flask</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="534">    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">)</span>
-</span><span data-line="535">
-</span><span data-line="536">
-</span><span data-line="537"><span class="c1">#: For each ``http_framework`` setting: the app factory and how to run its app.</span>
-</span><span data-line="538"><span class="n">_FRAMEWORKS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="539">    <span class="s2">"fastapi"</span><span class="p">:</span> <span class="p">(</span><span class="n">mk_http_interface</span><span class="p">,</span> <span class="n">_run_with_uvicorn</span><span class="p">),</span>
-</span><span data-line="540">    <span class="s2">"flask"</span><span class="p">:</span> <span class="p">(</span><span class="n">mk_flask_interface</span><span class="p">,</span> <span class="n">_run_with_flask</span><span class="p">),</span>
-</span><span data-line="541"><span class="p">}</span>
 </span><span data-line="542">
 </span><span data-line="543">
+</span><span data-line="544"><span class="k">def</span><span class="w"> </span><span class="nf">_run_with_uvicorn</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="545">    <span class="kn">import</span><span class="w"> </span><span class="nn">uvicorn</span>  <span class="c1"># in the `http` extra, with FastAPI</span>
+</span><span data-line="546">
+</span><span data-line="547">    <span class="n">uvicorn</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">)</span>
+</span><span data-line="548">
+</span><span data-line="549">
+</span><span data-line="550"><span class="k">def</span><span class="w"> </span><span class="nf">_run_with_flask</span><span class="p">(</span><span class="n">app</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">host</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">port</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="551">    <span class="n">app</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">host</span><span class="o">=</span><span class="n">host</span><span class="p">,</span> <span class="n">port</span><span class="o">=</span><span class="n">port</span><span class="p">)</span>
+</span><span data-line="552">
+</span><span data-line="553">
+</span><span data-line="554"><span class="c1">#: For each ``http_framework`` setting: the app factory and how to run its app.</span>
+</span><span data-line="555"><span class="n">_FRAMEWORKS</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="556">    <span class="s2">"fastapi"</span><span class="p">:</span> <span class="p">(</span><span class="n">mk_http_interface</span><span class="p">,</span> <span class="n">_run_with_uvicorn</span><span class="p">),</span>
+</span><span data-line="557">    <span class="s2">"flask"</span><span class="p">:</span> <span class="p">(</span><span class="n">mk_flask_interface</span><span class="p">,</span> <span class="n">_run_with_flask</span><span class="p">),</span>
+</span><span data-line="558"><span class="p">}</span>
+</span><span data-line="559">
+</span><span data-line="560">
 <div class="viewcode-block" id="serve">
 <a class="viewcode-back" href="../../_autosummary/au.http.html#au.serve">[docs]</a>
-</span><span data-line="544"><span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span>
-</span><span data-line="545">    <span class="n">functions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="546">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="547">    <span class="n">host</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="548">    <span class="n">port</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="549">    <span class="n">framework</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="550">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="551">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="552">    <span class="n">run</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="553"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="554"><span class="w">    </span><span class="sd">"""Serve the task API for ``functions``, blocking until the server stops.</span>
-</span><span data-line="555">
-</span><span data-line="556"><span class="sd">    ``host``, ``port`` and ``framework`` default to the ``http_host``,</span>
-</span><span data-line="557"><span class="sd">    ``http_port`` and ``http_framework`` settings (``AU_HTTP_HOST``,</span>
-</span><span data-line="558"><span class="sd">    ``AU_HTTP_PORT``, ``AU_HTTP_FRAMEWORK``): ``fastapi`` (run with uvicorn) or</span>
-</span><span data-line="559"><span class="sd">    ``flask``. ``run(app, host=..., port=...)`` replaces the framework's own</span>
-</span><span data-line="560"><span class="sd">    runner, e.g. to serve with another ASGI server.</span>
-</span><span data-line="561">
-</span><span data-line="562"><span class="sd">    Example:</span>
-</span><span data-line="563"><span class="sd">        &gt;&gt;&gt; serve([process_data], port=8080)  # doctest: +SKIP</span>
-</span><span data-line="564"><span class="sd">    """</span>
-</span><span data-line="565">    <span class="n">config</span> <span class="o">=</span> <span class="n">get_global_config</span><span class="p">()</span>
-</span><span data-line="566">    <span class="n">from_setting</span> <span class="o">=</span> <span class="n">framework</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span data-line="567">    <span class="k">if</span> <span class="n">from_setting</span><span class="p">:</span>
-</span><span data-line="568">        <span class="n">framework</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">http_framework</span>
-</span><span data-line="569">    <span class="k">if</span> <span class="n">framework</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_FRAMEWORKS</span><span class="p">:</span>
-</span><span data-line="570">        <span class="n">problem</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"is </span><span class="si">{</span><span class="n">framework</span><span class="si">!r}</span><span class="s2">; use one of: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_FRAMEWORKS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="571">        <span class="k">if</span> <span class="n">from_setting</span><span class="p">:</span>
-</span><span data-line="572">            <span class="k">raise</span> <span class="n">setting_error</span><span class="p">(</span><span class="s2">"http_framework"</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
-</span><span data-line="573">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"framework </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="574">    <span class="n">make_app</span><span class="p">,</span> <span class="n">default_run</span> <span class="o">=</span> <span class="n">_FRAMEWORKS</span><span class="p">[</span><span class="n">framework</span><span class="p">]</span>
-</span><span data-line="575">    <span class="n">app</span> <span class="o">=</span> <span class="n">make_app</span><span class="p">(</span><span class="n">functions</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
-</span><span data-line="576">    <span class="p">(</span><span class="n">run</span> <span class="ow">or</span> <span class="n">default_run</span><span class="p">)(</span>
-</span><span data-line="577">        <span class="n">app</span><span class="p">,</span>
-</span><span data-line="578">        <span class="n">host</span><span class="o">=</span><span class="n">host</span> <span class="k">if</span> <span class="n">host</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">config</span><span class="o">.</span><span class="n">http_host</span><span class="p">,</span>
-</span><span data-line="579">        <span class="n">port</span><span class="o">=</span><span class="n">port</span> <span class="k">if</span> <span class="n">port</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">config</span><span class="o">.</span><span class="n">http_port</span><span class="p">,</span>
-</span><span data-line="580">    <span class="p">)</span></div>
+</span><span data-line="561"><span class="k">def</span><span class="w"> </span><span class="nf">serve</span><span class="p">(</span>
+</span><span data-line="562">    <span class="n">functions</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">list</span><span class="p">[</span><span class="n">Callable</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="563">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="564">    <span class="n">host</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="565">    <span class="n">port</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="566">    <span class="n">framework</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="567">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="568">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="569">    <span class="n">run</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Callable</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="570"><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="571"><span class="w">    </span><span class="sd">"""Serve the task API for ``functions``, blocking until the server stops.</span>
+</span><span data-line="572">
+</span><span data-line="573"><span class="sd">    ``host``, ``port`` and ``framework`` default to the ``http_host``,</span>
+</span><span data-line="574"><span class="sd">    ``http_port`` and ``http_framework`` settings (``AU_HTTP_HOST``,</span>
+</span><span data-line="575"><span class="sd">    ``AU_HTTP_PORT``, ``AU_HTTP_FRAMEWORK``): ``fastapi`` (run with uvicorn) or</span>
+</span><span data-line="576"><span class="sd">    ``flask``. ``run(app, host=..., port=...)`` replaces the framework's own</span>
+</span><span data-line="577"><span class="sd">    runner, e.g. to serve with another ASGI server.</span>
+</span><span data-line="578">
+</span><span data-line="579"><span class="sd">    Example:</span>
+</span><span data-line="580"><span class="sd">        &gt;&gt;&gt; serve([process_data], port=8080)  # doctest: +SKIP</span>
+</span><span data-line="581"><span class="sd">    """</span>
+</span><span data-line="582">    <span class="n">config</span> <span class="o">=</span> <span class="n">get_global_config</span><span class="p">()</span>
+</span><span data-line="583">    <span class="n">from_setting</span> <span class="o">=</span> <span class="n">framework</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span data-line="584">    <span class="k">if</span> <span class="n">from_setting</span><span class="p">:</span>
+</span><span data-line="585">        <span class="n">framework</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">http_framework</span>
+</span><span data-line="586">    <span class="k">if</span> <span class="n">framework</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">_FRAMEWORKS</span><span class="p">:</span>
+</span><span data-line="587">        <span class="n">problem</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"is </span><span class="si">{</span><span class="n">framework</span><span class="si">!r}</span><span class="s2">; use one of: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_FRAMEWORKS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="588">        <span class="k">if</span> <span class="n">from_setting</span><span class="p">:</span>
+</span><span data-line="589">            <span class="k">raise</span> <span class="n">setting_error</span><span class="p">(</span><span class="s2">"http_framework"</span><span class="p">,</span> <span class="n">problem</span><span class="p">)</span>
+</span><span data-line="590">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"framework </span><span class="si">{</span><span class="n">problem</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="591">    <span class="n">make_app</span><span class="p">,</span> <span class="n">default_run</span> <span class="o">=</span> <span class="n">_FRAMEWORKS</span><span class="p">[</span><span class="n">framework</span><span class="p">]</span>
+</span><span data-line="592">    <span class="n">app</span> <span class="o">=</span> <span class="n">make_app</span><span class="p">(</span><span class="n">functions</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+</span><span data-line="593">    <span class="p">(</span><span class="n">run</span> <span class="ow">or</span> <span class="n">default_run</span><span class="p">)(</span>
+</span><span data-line="594">        <span class="n">app</span><span class="p">,</span>
+</span><span data-line="595">        <span class="n">host</span><span class="o">=</span><span class="n">host</span> <span class="k">if</span> <span class="n">host</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">config</span><span class="o">.</span><span class="n">http_host</span><span class="p">,</span>
+</span><span data-line="596">        <span class="n">port</span><span class="o">=</span><span class="n">port</span> <span class="k">if</span> <span class="n">port</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">config</span><span class="o">.</span><span class="n">http_port</span><span class="p">,</span>
+</span><span data-line="597">    <span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -780,7 +797,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=ebdbb45b"></script>
+      <script src="../../_static/documentation_options.js?v=4fa33042"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
