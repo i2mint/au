@@ -10,7 +10,7 @@ from datetime import datetime
 import time
 import logging
 
-from au.base import Middleware, ComputationResult, call_hooks
+from au.base import Middleware, ComputationResult, _error_text, call_hooks
 
 
 def _func_name(func: Any) -> str:
@@ -137,7 +137,7 @@ class HooksMiddleware(Middleware):
             task_id=key,
             event_type="error",
             data={
-                "error": str(error),
+                "error": _error_text(error),
                 "error_type": type(error).__name__,
             },
         )
@@ -216,9 +216,9 @@ class TracingMiddleware(Middleware):
             span = self._spans[key]
             span["end_time"] = time.time()
             span["status"] = "error"
-            span["error"] = str(error)
+            span["error"] = _error_text(error)
 
-            logging.debug(f"[TRACE] Span {span['span_id']} failed for {key}: {error}")
+            logging.debug(f"[TRACE] Span {span['span_id']} failed for {key}: {span['error']}")
 
 
 class MetricsCollectorMiddleware(Middleware):

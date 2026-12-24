@@ -321,6 +321,7 @@ def _submit(
         # older than the lease (a crash's) no longer counts (i2mint/au#36).
         lease = _reservation_lease(config)  # a bad setting raises before reserving
         reservation = ComputationResult(None, ComputationStatus.RUNNING)
+        _base._settled(backend, key)  # a run whose process was killed is not in flight
         # Any mapping, as the workers' writes: not only a ComputationStore.
         reserved, _ = _base._write_unless(
             store, key, reservation, keep=_IN_FLIGHT, stale_after=lease
@@ -366,7 +367,7 @@ def get_result(
         result = get_result(task_id, timeout=10)
     """
     store = store if store is not None else _get_default_store()
-    handle = ComputationHandle(task_id, store)
+    handle = ComputationHandle(task_id, store, _default_backend)
     return handle.get_result(timeout=timeout)
 
 
@@ -390,7 +391,7 @@ def get_status(
             result = get_result(task_id)
     """
     store = store if store is not None else _get_default_store()
-    handle = ComputationHandle(task_id, store)
+    handle = ComputationHandle(task_id, store, _default_backend)
     return handle.get_status()
 
 
@@ -414,7 +415,7 @@ def is_ready(
         result = get_result(task_id)
     """
     store = store if store is not None else _get_default_store()
-    handle = ComputationHandle(task_id, store)
+    handle = ComputationHandle(task_id, store, _default_backend)
     return handle.is_ready()
 
 

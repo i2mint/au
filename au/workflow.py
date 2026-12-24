@@ -13,7 +13,6 @@ from au.base import ComputationHandle, ComputationStore, ComputationBackend
 from au.api import (
     _submit,
     submit_task,
-    get_result,
     _get_default_backend,
     _get_default_store,
 )
@@ -218,7 +217,8 @@ class TaskGraph:
 
                 try:
                     # Try to get result (with short timeout to avoid blocking)
-                    result = get_result(execution_id, timeout=0.1, store=self.store)
+                    handle = ComputationHandle(execution_id, self.store, self.backend)
+                    result = handle.get_result(timeout=0.1)
 
                     # Task completed
                     task.state = TaskState.COMPLETED

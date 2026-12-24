@@ -55,7 +55,7 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from functools import wraps
 from pathlib import Path
-from typing import Any, Generic, Optional, TypeVar, Union, List, Dict, NoReturn
+from typing import Any, Generic, Optional, TypeVar, Union, List, Dict, NamedTuple, NoReturn
 import builtins
 import functools
 import json
@@ -107,7 +107,7 @@ def _au_worker_entrypoint(serialized_data: bytes) -> None:
             )
     except Exception as e:
         # The task could not even be set up: record that, if it says where.
-        logger.error(f"Worker entrypoint failed: {e}", exc_info=True)
+        logger.error(f"Worker entrypoint failed: {_error_text(e)}", exc_info=True)
         try:
             if "key" in task_data and "store_reconstruction_info" in task_data:
                 store = _reconstruct_store(task_data["store_reconstruction_info"])
@@ -593,6 +593,20 @@ _STAND_IN_MODULE = "au.stored"
 _STAND_IN_CACHE_SIZE = 1024
 
 
+def _error_text(error: BaseException) -> str:
+    """``str(error)``, or the name of its class when that is empty (a bare
+    ``KeyboardInterrupt`` or ``CancelledError``) or raises.
+
+    >>> _error_text(ValueError("no")), _error_text(ValueError())
+    ('no', 'ValueError')
+    """
+    try:
+        text = str(error)
+    except Exception:
+        text = ""
+    return text or type(error).__name__
+
+
 def _error_identity(error: BaseException | None) -> dict[str, Any]:
     """What a store keeps, besides the message, to rebuild ``error``: its
     class's full name, and its arguments when they survive JSON."""
@@ -628,7 +642,7 @@ def _rebuilt_error(message: str, type_name: Any, args: Any) -> BaseException:
                 error = cls(*attempt)
             except Exception:
                 continue
-            if (str(error) or type(error).__name__) == message:
+            if _error_text(error) == message:
                 return error
     return _stand_in(type_name, message)
 
@@ -791,12 +805,7 @@ class FileSystemStore(ComputationStore):
         data = {
             "value": result.value,
             "status": result.status.value,
-            # ``str()`` of a bare KeyboardInterrupt or CancelledError is empty.
-            "error": (
-                (str(result.error) or type(result.error).__name__)
-                if result.error
-                else None
-            ),
+            "error": _error_text(result.error) if result.error else None,
             **_stamp("created_at", result.created_at),
             **_stamp("completed_at", result.completed_at),
             "metadata": result.metadata,
@@ -999,7 +1008,9 @@ class LoggingMiddleware(Middleware):
 
     def on_error(self, key: str, error: BaseException) -> None:
         """Log computation error."""
-        self.logger.error(f"Computation {key} failed: {error}", exc_info=True)
+        self.logger.error(
+            f"Computation {key} failed: {_error_text(error)}", exc_info=True
+        )
 
 
 class MetricsMiddleware(Middleware):
@@ -1181,6 +1192,17 @@ class ComputationBackend(ABC):
         """Attempt to terminate the computation. Default: do nothing."""
         pass
 
+    def _settle(self, key: str) -> bool:
+        """Record the end of a computation that ended without recording it, if this
+        backend can tell. Return whether this wrote something. Default: it cannot."""
+        return False
+
+
+def _settled(backend: Any, key: str) -> bool:
+    """:meth:`ComputationBackend._settle` of any backend, or of none."""
+    settle = getattr(backend, "_settle", None)
+    return settle is not None and settle(key)
+
 
 def call_hooks(middleware: list["Middleware"], hook: str, *args) -> None:
     """Call ``hook`` on every middleware, whatever the others raise.
@@ -1211,6 +1233,7 @@ def compute_and_record(
     key: str,
     store: "ComputationStore",
     middleware: list["Middleware"],
+    launch: str | None = None,
 ) -> None:
     """Run ``func``, record its outcome under ``key``, and drive the middleware.
 
@@ -1221,12 +1244,14 @@ def compute_and_record(
     it in the other. A ``BaseException`` (``asyncio.CancelledError``,
     ``SystemExit``, even ``sys.exit(0)``) is recorded as FAILED like any error,
     then re-raised (i2mint/au#12). A cancellation already recorded is final.
+    ``launch`` names this run in its RUNNING record's metadata, for a backend that has
+    to tell it from another run under the same key.
     """
     started = None
     try:
         call_hooks(middleware, "before_compute", func, args, kwargs, key)
         started = datetime.now()  # on RUNNING too, so a running job shows it
-        _mark_running(store, key, started_at=started)
+        _mark_running(store, key, started_at=started, launch=launch)
         value = func(*args, **kwargs)
         result = _record_unless_cancelled(
             store,
@@ -1276,7 +1301,11 @@ def _record_unless_cancelled(
 
 
 def _mark_running(
-    store: "ComputationStore", key: str, *, started_at: datetime | None = None
+    store: "ComputationStore",
+    key: str,
+    *,
+    started_at: datetime | None = None,
+    launch: str | None = None,
 ) -> None:
     """Record RUNNING, unless the computation was already cancelled or finished.
 
@@ -1284,7 +1313,12 @@ def _mark_running(
     that CANCELLED makes the cancellation disappear (i2mint/au#6), and so does a
     CANCELLED written between this read and this write (i2mint/au#28).
     """
-    running = ComputationResult(None, ComputationStatus.RUNNING, started_at=started_at)
+    running = ComputationResult(
+        None,
+        ComputationStatus.RUNNING,
+        started_at=started_at,
+        metadata={} if launch is None else {"launch": launch},
+    )
     _write_unless(store, key, running, keep=_FINISHED)
 
 
@@ -1313,7 +1347,14 @@ def _explained_start_failure(error: Exception) -> Exception:
 
 
 class ProcessBackend(ComputationBackend):
-    """Execute computations in separate processes with middleware support."""
+    """Execute computations in separate processes with middleware support.
+
+    A process that is killed leaves its task RUNNING until that is noticed, which
+    nothing does by itself: the task is recorded as FAILED when it is next asked about
+    through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
+    submitted again, at the next launch, or at a ``terminate``. The middleware ran in
+    that process, and hears nothing of it.
+    """
 
     def __init__(
         self,
@@ -1359,29 +1400,60 @@ class ProcessBackend(ComputationBackend):
         with :class:`SharedMetricsMiddleware`; a plain one counts in the child.
         """
         store = self._resolve_store(store)
-        self._forget_ended_processes()
+        self._forget_ended_processes(relaunched=key)
+        launch = _Launch(store, uuid.uuid4().hex, datetime.now())
         process = multiprocessing.Process(
             target=compute_and_record,
             args=(func, args, kwargs),
-            kwargs=dict(key=key, store=store, middleware=self.middleware),
+            kwargs=dict(
+                key=key, store=store, middleware=self.middleware, launch=launch.token
+            ),
         )
-        self._processes[key] = process
+        process.launch = launch
+        with self._lock():
+            self._processes[key] = process
         try:
             process.start()
         except Exception as e:
-            self._processes.pop(key, None)
+            with self._lock():
+                if self._processes.get(key) is process:
+                    del self._processes[key]
             raise _explained_start_failure(e) from e
 
-    def _forget_ended_processes(self) -> None:
+    def _lock(self) -> threading.Lock:
+        """Held for each look at the processes; anew in a forked child, as the
+        stores' locks are."""
+        return _in_process_lock((ProcessBackend, id(self)))
+
+    def _forget_ended_processes(self, *, relaunched: str) -> None:
         """Drop the processes that have ended: each one kept holds open files.
+
+        That of the key being ``relaunched`` is replaced by the caller: the record
+        under the key is the new launch's by now.
+        """
+        for key in list(self._processes):
+            if key != relaunched:
+                self._settle(key)
+
+    def _settle(self, key: str) -> bool:
+        """Drop the process of ``key`` if it has ended, and record its end if it did
+        not. Return whether this was recorded.
 
         By ``exitcode``, not ``is_alive()``, which is also False for a process
         another thread has registered but not started yet.
         """
-        for key, process in list(self._processes.items()):
-            ended = process.exitcode is not None
-            if ended and self._processes.get(key) is process:  # not relaunched since
-                self._processes.pop(key, None)
+        with self._lock():
+            process = self._processes.get(key)
+            if process is None or (exitcode := process.exitcode) is None:
+                return False
+            del self._processes[key]
+        try:
+            return _record_end(process.launch, key, exitcode)
+        except Exception as e:
+            logger.error(f"Could not record the end of {key}, will try again: {e!r}")
+            with self._lock():
+                self._processes.setdefault(key, process)  # unless launched again
+            return False
 
     def terminate(self, key: str) -> None:
         """Terminate the process computing ``key``, if it is still running."""
@@ -1389,6 +1461,81 @@ class ProcessBackend(ComputationBackend):
         if proc and proc.is_alive():
             proc.terminate()
             proc.join()
+        self._settle(key)
+
+
+def _read_or_pending(store: "ComputationStore", key: str) -> ComputationResult:
+    """The record under ``key``, or a PENDING one, as FileSystemStore gives, if the
+    store has none."""
+    try:
+        return store[key]
+    except KeyError:
+        return ComputationResult(None, ComputationStatus.PENDING)
+
+
+class _Launch(NamedTuple):
+    """What tells a launch of a ProcessBackend from others under the same key."""
+
+    store: "ComputationStore"
+    token: str
+    launched_at: datetime
+
+
+def _is_unfinished(
+    launch: _Launch, record: ComputationResult | None, exitcode: int
+) -> bool:
+    """Whether ``record`` is of ``launch``, whose process has ended, without an outcome.
+
+    Another run may hold the key by now, from this process or another one.
+    """
+    if record is None or record.status == ComputationStatus.PENDING:
+        # Nothing was written, or it is deleted: only a process that was killed
+        # cannot have recorded its outcome first.
+        return exitcode < 0
+    if record.status != ComputationStatus.RUNNING:
+        return False
+    if (record.metadata or {}).get("launch") == launch.token:
+        return True
+    # The reservation made for this launch, if the process never wrote
+    return (
+        exitcode != 0
+        and record.started_at is None
+        and _as_utc(record.created_at) <= _as_utc(launch.launched_at)
+    )
+
+
+def _record_end(launch: _Launch, key: str, exitcode: int) -> bool:
+    """Record a launch whose process ended with ``exitcode`` as FAILED if it has no
+    outcome. Return whether it was written."""
+    store = launch.store
+
+    def write(read: Callable, set_: Callable) -> bool:
+        record = read(key)
+        if not _is_unfinished(launch, record, exitcode):
+            return False
+        how = f"by signal {-exitcode}" if exitcode < 0 else f"with exit code {exitcode}"
+        error = RuntimeError(f"The task's process ended {how}, without an outcome")
+        started_at = None if record is None else record.started_at
+        failure = ComputationResult(
+            None, ComputationStatus.FAILED, error=error, started_at=started_at
+        )
+        return set_(key, failure)
+
+    def set_item(key: str, result: ComputationResult) -> bool:
+        store[key] = result
+        return True
+
+    if not isinstance(store, ComputationStore):
+        with _in_process_lock(id(store)):
+            return write(store.get, set_item)
+    if type(store).write_unless is not ComputationStore.write_unless:
+        # Its compare-and-set is its own, and has no such condition: checked before
+        return write(
+            store._read,
+            lambda key, result: store.write_unless(key, result, keep=_FINISHED)[0],
+        )
+    with store.exclusive(key):
+        return write(store._read, set_item)
 
 
 class StdLibQueueBackend(ComputationBackend):
@@ -1477,8 +1624,7 @@ def _value_of(result: ComputationResult) -> Any:
     """The value of a computation that ended, or its error or cancellation raised."""
     if result.status == ComputationStatus.FAILED:
         error = result.error
-        # str() of a bare KeyboardInterrupt or CancelledError is empty
-        error_msg = (str(error) or type(error).__name__) if error else None
+        error_msg = _error_text(error) if error else None
         cause = error if isinstance(error, BaseException) else None
         raise RuntimeError(error_msg or "Computation failed") from cause
     if result.status == ComputationStatus.CANCELLED:
@@ -1508,10 +1654,10 @@ class ComputationHandle(Generic[T]):
         Like FileSystemStore's reads, a key that will never be written (a typo)
         reads PENDING too: ``get_result`` then waits for its timeout.
         """
-        try:
-            return self.store[self.key]
-        except KeyError:
-            return ComputationResult(None, ComputationStatus.PENDING)
+        result = _read_or_pending(self.store, self.key)
+        if not result.is_ready and _settled(self.backend, self.key):
+            return _read_or_pending(self.store, self.key)
+        return result
 
     def is_ready(self) -> bool:
         """Check if the computation is complete."""

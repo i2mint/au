@@ -11,6 +11,8 @@ from enum import Enum
 from typing import Optional, Callable, Any, Type
 from datetime import datetime, timedelta
 
+from au.base import _error_text
+
 
 class BackoffStrategy(str, Enum):
     """Backoff strategy for retries."""
@@ -127,7 +129,7 @@ class RetryState:
         self.last_error = error
         self.will_retry = will_retry
         self.next_retry_at = next_retry_at
-        self.retry_history.append((time.time(), str(error)))
+        self.retry_history.append((time.time(), _error_text(error)))
 
 
 def retry_with_policy(
@@ -186,7 +188,7 @@ def retry_with_policy(
             # Log retry
             logging.debug(
                 f"Retry attempt {attempt}/{policy.max_attempts} "
-                f"after {delay:.2f}s delay. Error: {e}"
+                f"after {delay:.2f}s delay. Error: {_error_text(e)}"
             )
 
             # Wait before retry
