@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.072298526763916,
-  "commit_message": "Merge d9d7b2e91e1f0cb5e61271cece1b11505bd1a697 into 0af4aebd3fc7df9959653fe3b84e8eafdbcda101",
-  "commit_sha": "a813d1ccb3ebf5a5e5aef194fe6f74db2d23c826",
+  "collection_duration_seconds": 1.1751160621643066,
+  "commit_message": "Validate store keys\n\nFileSystemStore checks that a key names a file of its folder. A key that does not\nraises an error that is both a ValueError and a KeyError.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "d9d7b2e91e1f0cb5e61271cece1b11505bd1a697",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:11:08.990718Z",
+  "timestamp": "2026-12-24T08:11:17.942277Z",
   "workflow_status": {}
 }

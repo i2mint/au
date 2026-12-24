@@ -1,8 +1,13 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:11:08.990718Z
-commit_sha,a813d1ccb3ebf5a5e5aef194fe6f74db2d23c826
-commit_message,Merge d9d7b2e91e1f0cb5e61271cece1b11505bd1a697 into 0af4aebd3fc7df9959653fe3b84e8eafdbcda101
+timestamp,2026-12-24T08:11:17.942277Z
+commit_sha,d9d7b2e91e1f0cb5e61271cece1b11505bd1a697
+commit_message,"Validate store keys
+
+FileSystemStore checks that a key names a file of its folder. A key that does not
+raises an error that is both a ValueError and a KeyError.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,251
 metrics.umpyre_stats.num_classes,51
@@ -31,4 +36,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.072298526763916
+collection_duration_seconds,1.1751160621643066
