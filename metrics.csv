@@ -1,39 +1,36 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:11:17.942277Z
-commit_sha,d9d7b2e91e1f0cb5e61271cece1b11505bd1a697
-commit_message,"Validate store keys
-
-FileSystemStore checks that a key names a file of its folder. A key that does not
-raises an error that is both a ValueError and a KeyError.
+timestamp,2026-12-24T08:15:37.647238Z
+commit_sha,40d6e6588b3668210d4f9b576f07ad2713f3a2db
+commit_message,"Flask answers 400 for a malformed submission (#51)
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,251
-metrics.umpyre_stats.num_classes,51
-metrics.umpyre_stats.total_lines,5620
-metrics.umpyre_stats.empty_lines,1021
+metrics.umpyre_stats.num_functions,252
+metrics.umpyre_stats.num_classes,50
+metrics.umpyre_stats.total_lines,5621
+metrics.umpyre_stats.empty_lines,1019
 metrics.umpyre_stats.comment_lines,251
-metrics.umpyre_stats.docs_lines,1251
-metrics.umpyre_stats.function_lines,4292
-metrics.umpyre_stats.empty_lines_ratio,0.1816725978647687
-metrics.umpyre_stats.comment_lines_ratio,0.04466192170818505
-metrics.umpyre_stats.function_lines_ratio,0.7637010676156584
-metrics.umpyre_stats.mean_lines_per_function,17.099601593625497
+metrics.umpyre_stats.docs_lines,1249
+metrics.umpyre_stats.function_lines,4303
+metrics.umpyre_stats.empty_lines_ratio,0.18128446895570183
+metrics.umpyre_stats.comment_lines_ratio,0.044653976160825476
+metrics.umpyre_stats.function_lines_ratio,0.7655221490837929
+metrics.umpyre_stats.mean_lines_per_function,17.075396825396826
 metrics.umpyre_stats.files_analyzed,15
 metrics.umpyre_stats.pypi_version,0.1.24
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-24T08:09:08Z
+metrics.workflow_status.last_success_timestamp,2026-12-24T08:15:17Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51542305991
+metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51543397725
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,2.5677830940988837
-metrics.wily.maintainability_index,54.55847838496493
-metrics.wily.total_loc,9986
-metrics.wily.files_analyzed,30
+metrics.wily.cyclomatic_avg,2.573268921095008
+metrics.wily.maintainability_index,54.728694985997734
+metrics.wily.total_loc,9937
+metrics.wily.files_analyzed,29
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.1751160621643066
+collection_duration_seconds,1.1199371814727783
