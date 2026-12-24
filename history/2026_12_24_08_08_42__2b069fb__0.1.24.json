@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.074986457824707,
+  "commit_message": "Flask answers 400 for a malformed submission\n\nThe body must be an object, with a string function_name, a list of args and an\nobject of kwargs, as the FastAPI interface asks. The dev extra has what the HTTP\ntests need, so CI runs them.\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "2b069fb859bd0787d6c17d082c6d0ce1b48ccaef",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 251,
+      "comment_lines_ratio": 0.044653976160825476,
+      "docs_lines": 1249,
+      "empty_lines": 1019,
+      "empty_lines_ratio": 0.18128446895570183,
+      "files_analyzed": 15,
+      "function_lines": 4303,
+      "function_lines_ratio": 0.7655221490837929,
+      "mean_lines_per_function": 17.075396825396826,
+      "num_classes": 50,
+      "num_functions": 252,
+      "pypi_version": "0.1.24",
+      "total_lines": 5621
+    },
+    "wily": {
+      "cyclomatic_avg": 2.573268921095008,
+      "files_analyzed": 29,
+      "maintainability_index": 54.728694985997734,
+      "total_loc": 9937
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-23T15:55:26Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51374648665",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T08:08:42.197980Z",
+  "workflow_status": {}
+}

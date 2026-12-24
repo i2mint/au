@@ -1,38 +1,40 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-23T15:53:16.994479Z
-commit_sha,dbb0de4a70911acf298305b91310353627884c7c
-commit_message,"async_task waits for the end; waits over HTTP have a limit (#49)
+timestamp,2026-12-24T08:08:42.197980Z
+commit_sha,2b069fb859bd0787d6c17d082c6d0ce1b48ccaef
+commit_message,"Flask answers 400 for a malformed submission
+
+The body must be an object, with a string function_name, a list of args and an
+object of kwargs, as the FastAPI interface asks. The dev extra has what the HTTP
+tests need, so CI runs them.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
-metrics.umpyre_stats.num_functions,20841
-metrics.umpyre_stats.num_classes,3049
-metrics.umpyre_stats.total_lines,555917
-metrics.umpyre_stats.empty_lines,72584
-metrics.umpyre_stats.comment_lines,36836
-metrics.umpyre_stats.docs_lines,44088
-metrics.umpyre_stats.function_lines,335384
-metrics.umpyre_stats.empty_lines_ratio,0.13056625359541082
-metrics.umpyre_stats.comment_lines_ratio,0.06626169014439205
-metrics.umpyre_stats.function_lines_ratio,0.6032986938697683
-metrics.umpyre_stats.mean_lines_per_function,16.09250995633607
-metrics.umpyre_stats.files_analyzed,1343
-metrics.umpyre_stats.pypi_version,0.1.23
+metrics.umpyre_stats.num_functions,252
+metrics.umpyre_stats.num_classes,50
+metrics.umpyre_stats.total_lines,5621
+metrics.umpyre_stats.empty_lines,1019
+metrics.umpyre_stats.comment_lines,251
+metrics.umpyre_stats.docs_lines,1249
+metrics.umpyre_stats.function_lines,4303
+metrics.umpyre_stats.empty_lines_ratio,0.18128446895570183
+metrics.umpyre_stats.comment_lines_ratio,0.044653976160825476
+metrics.umpyre_stats.function_lines_ratio,0.7655221490837929
+metrics.umpyre_stats.mean_lines_per_function,17.075396825396826
+metrics.umpyre_stats.files_analyzed,15
+metrics.umpyre_stats.pypi_version,0.1.24
 metrics.workflow_status.last_run_status,success
-metrics.workflow_status.last_success_timestamp,2026-12-23T15:52:04Z
+metrics.workflow_status.last_success_timestamp,2026-12-23T15:55:26Z
 metrics.workflow_status.recent_failure_count,0
-metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51373765327
+metrics.workflow_status.run_url,https://github.com/i2mint/au/actions/runs/51374648665
 metrics.workflow_status.total_runs_analyzed,10
-metrics.wily.cyclomatic_avg,0.0
-metrics.wily.maintainability_index,0.0
-metrics.wily.total_loc,0
-metrics.wily.files_analyzed,0
-metrics.wily.error,"wily build failed: [31mFailed to setup archiver: 'Dirty repository, make sure you commit/stash files first'[0m
-"
+metrics.wily.cyclomatic_avg,2.573268921095008
+metrics.wily.maintainability_index,54.728694985997734
+metrics.wily.total_loc,9937
+metrics.wily.files_analyzed,29
 metrics.coverage.line_coverage,0.0
 metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,4.342121124267578
+collection_duration_seconds,1.074986457824707
