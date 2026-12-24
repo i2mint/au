@@ -1,8 +1,10 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:27:18.459910Z
-commit_sha,f6f7f5e2618993bc9781b3f29ec20c8c4fb7c017
-commit_message,Merge dcd5d1e721430c199da04e6e4d18c68badd08152 into 71a79fe7608560bfac33e62b6163744347fcc4de
+timestamp,2026-12-24T08:27:26.380430Z
+commit_sha,dcd5d1e721430c199da04e6e4d18c68badd08152
+commit_message,"Flask answers for a failed or cancelled task as FastAPI does
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,253
 metrics.umpyre_stats.num_classes,51
@@ -16,7 +18,7 @@ metrics.umpyre_stats.comment_lines_ratio,0.044143823424706304
 metrics.umpyre_stats.function_lines_ratio,0.7563189747241011
 metrics.umpyre_stats.mean_lines_per_function,16.794466403162055
 metrics.umpyre_stats.files_analyzed,15
-metrics.umpyre_stats.pypi_version,0.1.26
+metrics.umpyre_stats.pypi_version,0.1.25
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-24T08:22:20Z
 metrics.workflow_status.recent_failure_count,0
@@ -31,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.442479133605957
+collection_duration_seconds,1.1361730098724365
