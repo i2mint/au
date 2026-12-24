@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.1595771312713623,
+  "commit_message": "Validate store keys (#52)\n\nFileSystemStore checks that a key names a file of its folder. A key that does not\nraises an error that is both a ValueError and a KeyError.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "30fddb56afb39dd899321495f8426318a36a4209",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 251,
+      "comment_lines_ratio": 0.044527230796522974,
+      "docs_lines": 1253,
+      "empty_lines": 1023,
+      "empty_lines_ratio": 0.18147951037786056,
+      "files_analyzed": 15,
+      "function_lines": 4310,
+      "function_lines_ratio": 0.7645910945538407,
+      "mean_lines_per_function": 17.103174603174605,
+      "num_classes": 51,
+      "num_functions": 252,
+      "pypi_version": "0.1.25",
+      "total_lines": 5637
+    },
+    "wily": {
+      "cyclomatic_avg": 2.5714285714285716,
+      "files_analyzed": 30,
+      "maintainability_index": 54.3292278132151,
+      "total_loc": 10035
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-24T08:17:57Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51543832546",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T08:20:34.110003Z",
+  "workflow_status": {}
+}
