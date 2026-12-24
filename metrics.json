@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.1942667961120605,
-  "commit_message": "Merge 2b069fb859bd0787d6c17d082c6d0ce1b48ccaef into 0af4aebd3fc7df9959653fe3b84e8eafdbcda101",
-  "commit_sha": "fde067323c06955c23a980245f176f7d414c4d8e",
+  "collection_duration_seconds": 1.289381742477417,
+  "commit_message": "Merge d9d7b2e91e1f0cb5e61271cece1b11505bd1a697 into 0af4aebd3fc7df9959653fe3b84e8eafdbcda101",
+  "commit_sha": "a813d1ccb3ebf5a5e5aef194fe6f74db2d23c826",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -12,35 +12,35 @@
     },
     "umpyre_stats": {
       "comment_lines": 251,
-      "comment_lines_ratio": 0.044653976160825476,
-      "docs_lines": 1249,
-      "empty_lines": 1019,
-      "empty_lines_ratio": 0.18128446895570183,
+      "comment_lines_ratio": 0.04466192170818505,
+      "docs_lines": 1251,
+      "empty_lines": 1021,
+      "empty_lines_ratio": 0.1816725978647687,
       "files_analyzed": 15,
-      "function_lines": 4303,
-      "function_lines_ratio": 0.7655221490837929,
-      "mean_lines_per_function": 17.075396825396826,
-      "num_classes": 50,
-      "num_functions": 252,
+      "function_lines": 4292,
+      "function_lines_ratio": 0.7637010676156584,
+      "mean_lines_per_function": 17.099601593625497,
+      "num_classes": 51,
+      "num_functions": 251,
       "pypi_version": "0.1.24",
-      "total_lines": 5621
+      "total_lines": 5620
     },
     "wily": {
-      "cyclomatic_avg": 2.573268921095008,
-      "files_analyzed": 29,
-      "maintainability_index": 54.728694985997734,
-      "total_loc": 9937
+      "cyclomatic_avg": 2.5677830940988837,
+      "files_analyzed": 30,
+      "maintainability_index": 54.55847838496493,
+      "total_loc": 9986
     },
     "workflow_status": {
       "last_run_status": "success",
-      "last_success_timestamp": "2026-12-24T08:08:50Z",
+      "last_success_timestamp": "2026-12-24T08:09:08Z",
       "recent_failure_count": 0,
-      "run_url": "https://github.com/i2mint/au/actions/runs/51542282928",
+      "run_url": "https://github.com/i2mint/au/actions/runs/51542305991",
       "total_runs_analyzed": 10
     }
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:09:02.063281Z",
+  "timestamp": "2026-12-24T08:11:03.349701Z",
   "workflow_status": {}
 }
