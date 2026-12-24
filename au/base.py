@@ -1473,6 +1473,20 @@ class StdLibQueueBackend(ComputationBackend):
         self.shutdown()
 
 
+def _value_of(result: ComputationResult) -> Any:
+    """The value of a computation that ended, or its error or cancellation raised."""
+    if result.status == ComputationStatus.FAILED:
+        error = result.error
+        # str() of a bare KeyboardInterrupt or CancelledError is empty
+        error_msg = (str(error) or type(error).__name__) if error else None
+        cause = error if isinstance(error, BaseException) else None
+        raise RuntimeError(error_msg or "Computation failed") from cause
+    if result.status == ComputationStatus.CANCELLED:
+        reason = result.terminal_reason or "Computation cancelled"
+        raise ComputationCancelledError(reason)
+    return result.value
+
+
 @dataclass
 class ComputationHandle(Generic[T]):
     """
@@ -1533,17 +1547,8 @@ class ComputationHandle(Generic[T]):
         while True:
             result = self._current()
 
-            if result.status == ComputationStatus.COMPLETED:
-                return result.value
-            elif result.status == ComputationStatus.FAILED:
-                error = result.error
-                # str() of a bare KeyboardInterrupt or CancelledError is empty
-                error_msg = (str(error) or type(error).__name__) if error else None
-                cause = error if isinstance(error, BaseException) else None
-                raise RuntimeError(error_msg or "Computation failed") from cause
-            elif result.status == ComputationStatus.CANCELLED:
-                reason = result.terminal_reason or "Computation cancelled"
-                raise ComputationCancelledError(reason)
+            if result.is_ready:
+                return _value_of(result)
 
             if timeout is None:
                 break
