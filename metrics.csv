@@ -1,8 +1,10 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:51:32.557843Z
-commit_sha,3b1eb2c84a10d5f8265acd1bf1fb4a4f71c2087f
-commit_message,Merge 7072fad04dea44ded8e1bf5ddec55e3ce50677cf into 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35
+timestamp,2026-12-24T08:51:33.919468Z
+commit_sha,7072fad04dea44ded8e1bf5ddec55e3ce50677cf
+commit_message,"The stores of the tests can be sent to a spawned process
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
 python_version,3.10
 metrics.umpyre_stats.num_functions,266
 metrics.umpyre_stats.num_classes,52
@@ -31,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.1078474521636963
+collection_duration_seconds,1.1718311309814453
