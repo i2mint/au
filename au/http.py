@@ -147,6 +147,27 @@ def _timing(result: ComputationResult) -> dict[str, Any]:
     }
 
 
+def _outcome(
+    task_id: str, store: ComputationStore, *, wait: bool, timeout: Optional[float]
+) -> tuple[ComputationStatus, Any, Optional[str]]:
+    """``(status, result, error)`` of a task: at once, or with ``wait`` when it ends (a
+    ``TimeoutError`` if it does not within ``timeout`` seconds, or 30)."""
+    handle = ComputationHandle(task_id, store)
+    if not wait:
+        status = handle.get_status()
+        if status in (ComputationStatus.PENDING, ComputationStatus.RUNNING):
+            return status, None, None
+    try:
+        value = handle.get_result(timeout=_wait_seconds(timeout) if wait else 0)
+    except TimeoutError:
+        raise
+    except ComputationCancelledError as e:
+        return ComputationStatus.CANCELLED, None, str(e)
+    except Exception as e:
+        return ComputationStatus.FAILED, None, str(e)
+    return ComputationStatus.COMPLETED, value, None
+
+
 def mk_http_interface(
     functions: Optional[list[Callable]] = None,
     backend: Optional[ComputationBackend] = None,
@@ -277,45 +298,13 @@ def mk_http_interface(
         if task_id not in _store:  # else a handle waits on it as PENDING
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
         try:
-            handle = ComputationHandle(task_id, _store)
-
-            if wait:
-                # Block until result is ready
-                try:
-                    result_value = handle.get_result(timeout=_wait_seconds(timeout))
-                    status = ComputationStatus.COMPLETED
-                    error = None
-                except TimeoutError:
-                    # Timeout while waiting
-                    status = handle.get_status()
-                    result_value = None
-                    error = "Timeout while waiting for result"
-                except ComputationCancelledError as e:
-                    status = ComputationStatus.CANCELLED
-                    result_value = None
-                    error = str(e)
-                except Exception as e:
-                    status = ComputationStatus.FAILED
-                    result_value = None
-                    error = str(e)
-            else:
-                # Get current status without waiting
-                status = handle.get_status()
-
-                if status == ComputationStatus.COMPLETED:
-                    result_value = handle.get_result(timeout=0)
-                    error = None
-                elif status == ComputationStatus.FAILED:
-                    try:
-                        handle.get_result(timeout=0)
-                        result_value = None
-                        error = None
-                    except Exception as e:
-                        result_value = None
-                        error = str(e)
-                else:
-                    result_value = None
-                    error = None
+            try:
+                status, result_value, error = _outcome(
+                    task_id, _store, wait=wait, timeout=timeout
+                )
+            except TimeoutError:
+                status = ComputationHandle(task_id, _store).get_status()
+                result_value, error = None, "Timeout while waiting for result"
 
             return TaskResultResponse(
                 task_id=task_id,
@@ -513,26 +502,18 @@ def mk_flask_interface(
             return jsonify({"error": "Task not found"}), 404
 
         try:
-            if wait:
-                result_value = get_result(
-                    task_id, timeout=_wait_seconds(timeout), store=_store
-                )
-                return jsonify(
-                    {"task_id": task_id, "status": "completed", "result": result_value}
-                )
-            else:
-                status = get_status(task_id, store=_store)
-                if status == ComputationStatus.COMPLETED:
-                    result_value = get_result(task_id, store=_store)
-                    return jsonify(
-                        {
-                            "task_id": task_id,
-                            "status": status.value,
-                            "result": result_value,
-                        }
-                    )
-                else:
-                    return jsonify({"task_id": task_id, "status": status.value})
+            status, result_value, error = _outcome(
+                task_id, _store, wait=wait, timeout=timeout
+            )
+            return jsonify(
+                {
+                    "task_id": task_id,
+                    "status": status.value,
+                    "result": result_value,
+                    "error": error,
+                    **_timing(_store[task_id]),
+                }
+            )
         except KeyError:
             return jsonify({"error": "Task not found"}), 404
         except TimeoutError:
