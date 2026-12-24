@@ -55,7 +55,17 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from functools import wraps
 from pathlib import Path
-from typing import Any, Generic, Optional, TypeVar, Union, List, Dict, NamedTuple, NoReturn
+from typing import (
+    Any,
+    Generic,
+    Optional,
+    TypeVar,
+    Union,
+    List,
+    Dict,
+    NamedTuple,
+    NoReturn,
+)
 import builtins
 import functools
 import json
@@ -1354,6 +1364,11 @@ class ProcessBackend(ComputationBackend):
     through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
     submitted again, at the next launch, or at a ``terminate``. The middleware ran in
     that process, and hears nothing of it.
+
+    Not noticed: a process that ends by itself, with an exit code, before it wrote
+    anything for a key without a reservation (a launch by ``async_compute``), since that
+    reads as a deleted record; and, in a store that does not keep ``metadata``, a run
+    that had started.
     """
 
     def __init__(
@@ -1447,8 +1462,11 @@ class ProcessBackend(ComputationBackend):
             if process is None or (exitcode := process.exitcode) is None:
                 return False
             del self._processes[key]
+        launch = getattr(process, "launch", None)  # a subclass may launch otherwise
+        if launch is None:
+            return False
         try:
-            return _record_end(process.launch, key, exitcode)
+            return _record_end(launch, key, exitcode)
         except Exception as e:
             logger.error(f"Could not record the end of {key}, will try again: {e!r}")
             with self._lock():
@@ -1506,7 +1524,8 @@ def _is_unfinished(
 
 def _record_end(launch: _Launch, key: str, exitcode: int) -> bool:
     """Record a launch whose process ended with ``exitcode`` as FAILED if it has no
-    outcome. Return whether it was written."""
+    outcome. Return whether it was written; an ``OSError`` if the store did not keep it
+    (FileSystemStore only logs a write that fails)."""
     store = launch.store
 
     def write(read: Callable, set_: Callable) -> bool:
@@ -1519,7 +1538,10 @@ def _record_end(launch: _Launch, key: str, exitcode: int) -> bool:
         failure = ComputationResult(
             None, ComputationStatus.FAILED, error=error, started_at=started_at
         )
-        return set_(key, failure)
+        wrote = set_(key, failure)
+        if wrote and _is_unfinished(launch, read(key), exitcode):
+            raise OSError("the store did not keep the record")
+        return wrote
 
     def set_item(key: str, result: ComputationResult) -> bool:
         store[key] = result
@@ -1529,7 +1551,8 @@ def _record_end(launch: _Launch, key: str, exitcode: int) -> bool:
         with _in_process_lock(id(store)):
             return write(store.get, set_item)
     if type(store).write_unless is not ComputationStore.write_unless:
-        # Its compare-and-set is its own, and has no such condition: checked before
+        # Its compare-and-set is its own, and has no such condition: checked before. So
+        # a run submitted again elsewhere between the two reads as FAILED until it ends.
         return write(
             store._read,
             lambda key, result: store.write_unless(key, result, keep=_FINISHED)[0],

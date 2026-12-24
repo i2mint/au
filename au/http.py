@@ -328,9 +328,7 @@ def mk_http_interface(
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
         try:
             try:
-                answer = _outcome(
-                    task_id, _store, _backend, wait=wait, timeout=timeout
-                )
+                answer = _outcome(task_id, _store, _backend, wait=wait, timeout=timeout)
             except TimeoutError:
                 record = ComputationHandle(task_id, _store)._current()
                 answer = _answer(task_id, record)
@@ -526,9 +524,9 @@ def mk_flask_interface(
             return jsonify({"error": "Task not found"}), 404
 
         try:
-            return jsonify(_outcome(
-                    task_id, _store, _backend, wait=wait, timeout=timeout
-                ))
+            return jsonify(
+                _outcome(task_id, _store, _backend, wait=wait, timeout=timeout)
+            )
         except KeyError:
             return jsonify({"error": "Task not found"}), 404
         except TimeoutError:

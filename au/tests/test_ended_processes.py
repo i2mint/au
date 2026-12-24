@@ -5,6 +5,7 @@ import signal
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from datetime import datetime, timedelta
 
 import pytest
@@ -76,6 +77,17 @@ def test_an_error_without_a_text_is_recorded(store, mk_backend):
     with pytest.raises(RuntimeError, match="Textless"):
         handle.get_result(timeout=WAIT)
     assert handle.get_status() == FAILED
+
+
+def test_the_middleware_names_an_error_without_a_text(caplog):
+    hooks, tracing, error = HooksMiddleware(), TracingMiddleware(), Textless()
+    LoggingMiddleware().on_error("k", error)
+    hooks.on_error("k", error)
+    tracing.before_compute(_same, (), {}, "k")
+    tracing.on_error("k", error)
+    assert "Computation k failed: Textless" in caplog.messages
+    assert hooks._events[-1].data["error"] == "Textless"
+    assert tracing._spans["k"]["error"] == "Textless"
 
 
 def test_an_error_without_a_text_is_retried():
@@ -232,6 +244,69 @@ def test_the_end_is_recorded_later_if_the_store_fails(store, monkeypatch):
         m.setattr(type(store), "_read", lambda *_: 1 / 0)
         assert not backend._settle("k")
     assert backend._settle("k") and store["k"].status == FAILED
+
+
+def test_the_end_is_recorded_later_if_the_store_does_not_keep_it(store, monkeypatch):
+    backend = ProcessBackend(store)
+    backend.launch(_exit, (3,), {}, "k", store)
+    _ended(backend, "k")
+    with monkeypatch.context() as m:  # as when the disk is full: logged, not raised
+        m.setattr(type(store), "__setitem__", lambda *_: None)
+        assert not backend._settle("k")
+    assert backend._settle("k") and store["k"].status == FAILED
+
+
+def test_a_process_is_not_put_back_over_a_new_launch(store, monkeypatch):
+    backend = ProcessBackend(store)
+    backend.launch(_exit, (3,), {}, "k", store)
+    _ended(backend, "k")
+    new = object()
+
+    def launched_meanwhile(*_):
+        backend._processes["k"] = new
+        raise OSError("no answer")
+
+    monkeypatch.setattr(type(store), "_read", launched_meanwhile)
+    assert not backend._settle("k")
+    assert backend._processes["k"] is new
+
+
+def test_the_record_is_looked_at_and_written_under_the_lock_of_the_store(tmp_path):
+    held, seen = [], []
+
+    class Watched(FileSystemStore):
+        @contextmanager
+        def exclusive(self, key):
+            with super().exclusive(key):
+                held.append(key)
+                yield
+                held.pop()
+
+        def _read(self, key):
+            seen.append(("read", bool(held)))
+            return super()._read(key)
+
+        def __setitem__(self, key, result):
+            seen.append(("write", bool(held)))
+            super().__setitem__(key, result)
+
+    store = Watched(tmp_path)
+    backend = ProcessBackend(store)
+    backend.launch(_exit, (3,), {}, "k", store)
+    _ended(backend, "k")
+    seen.clear()
+    assert backend._settle("k")
+    assert {"read", "write"} == {what for what, _ in seen}
+    assert all(under_lock for _, under_lock in seen)
+
+
+def test_a_process_launched_by_a_subclass_in_its_own_way_is_dropped(store):
+    class Own:
+        exitcode = 3
+
+    backend = ProcessBackend(store)
+    backend._processes["k"] = Own()
+    assert not backend._settle("k") and backend._processes == {}
 
 
 def test_a_store_with_a_compare_and_set_of_its_own_is_asked_for_it(tmp_path):

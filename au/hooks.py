@@ -218,7 +218,9 @@ class TracingMiddleware(Middleware):
             span["status"] = "error"
             span["error"] = _error_text(error)
 
-            logging.debug(f"[TRACE] Span {span['span_id']} failed for {key}: {span['error']}")
+            logging.debug(
+                f"[TRACE] Span {span['span_id']} failed for {key}: {span['error']}"
+            )
 
 
 class MetricsCollectorMiddleware(Middleware):
