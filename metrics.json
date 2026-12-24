@@ -1,7 +1,7 @@
 {
-  "collection_duration_seconds": 1.1415374279022217,
-  "commit_message": "An error of the store is not one of the task\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
-  "commit_sha": "f81a15a5e4b95e09da8ea80354660c0b39cd50a5",
+  "collection_duration_seconds": 1.2326023578643799,
+  "commit_message": "Merge f81a15a5e4b95e09da8ea80354660c0b39cd50a5 into 71a79fe7608560bfac33e62b6163744347fcc4de",
+  "commit_sha": "6d506ff8ca3ec386d59843bd54e03bc81e0fe4c1",
   "metrics": {
     "coverage": {
       "branch_coverage": 0.0,
@@ -22,7 +22,7 @@
       "mean_lines_per_function": 16.584313725490198,
       "num_classes": 51,
       "num_functions": 255,
-      "pypi_version": "0.1.25",
+      "pypi_version": "0.1.26",
       "total_lines": 5619
     },
     "wily": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:39:40.340984Z",
+  "timestamp": "2026-12-24T08:39:42.760102Z",
   "workflow_status": {}
 }

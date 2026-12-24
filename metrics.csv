@@ -1,10 +1,8 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:39:40.340984Z
-commit_sha,f81a15a5e4b95e09da8ea80354660c0b39cd50a5
-commit_message,"An error of the store is not one of the task
-
-Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
+timestamp,2026-12-24T08:39:42.760102Z
+commit_sha,6d506ff8ca3ec386d59843bd54e03bc81e0fe4c1
+commit_message,Merge f81a15a5e4b95e09da8ea80354660c0b39cd50a5 into 71a79fe7608560bfac33e62b6163744347fcc4de
 python_version,3.10
 metrics.umpyre_stats.num_functions,255
 metrics.umpyre_stats.num_classes,51
@@ -18,7 +16,7 @@ metrics.umpyre_stats.comment_lines_ratio,0.04413596725395978
 metrics.umpyre_stats.function_lines_ratio,0.7526250222459513
 metrics.umpyre_stats.mean_lines_per_function,16.584313725490198
 metrics.umpyre_stats.files_analyzed,15
-metrics.umpyre_stats.pypi_version,0.1.25
+metrics.umpyre_stats.pypi_version,0.1.26
 metrics.workflow_status.last_run_status,success
 metrics.workflow_status.last_success_timestamp,2026-12-24T08:31:54Z
 metrics.workflow_status.recent_failure_count,0
@@ -33,4 +31,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.1415374279022217
+collection_duration_seconds,1.2326023578643799
