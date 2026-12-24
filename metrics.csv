@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:39:35.112993Z
+timestamp,2026-12-24T08:39:40.340984Z
 commit_sha,f81a15a5e4b95e09da8ea80354660c0b39cd50a5
 commit_message,"An error of the store is not one of the task
 
@@ -33,4 +33,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.3435685634613037
+collection_duration_seconds,1.1415374279022217

@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.1415374279022217,
+  "commit_message": "An error of the store is not one of the task\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "f81a15a5e4b95e09da8ea80354660c0b39cd50a5",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 248,
+      "comment_lines_ratio": 0.04413596725395978,
+      "docs_lines": 1258,
+      "empty_lines": 1026,
+      "empty_lines_ratio": 0.1825947677522691,
+      "files_analyzed": 15,
+      "function_lines": 4229,
+      "function_lines_ratio": 0.7526250222459513,
+      "mean_lines_per_function": 16.584313725490198,
+      "num_classes": 51,
+      "num_functions": 255,
+      "pypi_version": "0.1.25",
+      "total_lines": 5619
+    },
+    "wily": {
+      "cyclomatic_avg": 2.5694227769110762,
+      "files_analyzed": 31,
+      "maintainability_index": 54.037851389562256,
+      "total_loc": 10106
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-24T08:31:54Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51546066401",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T08:39:40.340984Z",
+  "workflow_status": {}
+}
