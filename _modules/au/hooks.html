@@ -137,7 +137,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="10"><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 </span><span data-line="11"><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 </span><span data-line="12">
-</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">au.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Middleware</span><span class="p">,</span> <span class="n">ComputationResult</span><span class="p">,</span> <span class="n">call_hooks</span>
+</span><span data-line="13"><span class="kn">from</span><span class="w"> </span><span class="nn">au.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Middleware</span><span class="p">,</span> <span class="n">ComputationResult</span><span class="p">,</span> <span class="n">_error_text</span><span class="p">,</span> <span class="n">call_hooks</span>
 </span><span data-line="14">
 </span><span data-line="15">
 </span><span data-line="16"><span class="k">def</span><span class="w"> </span><span class="nf">_func_name</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -280,7 +280,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="137">            <span class="n">task_id</span><span class="o">=</span><span class="n">key</span><span class="p">,</span>
 </span><span data-line="138">            <span class="n">event_type</span><span class="o">=</span><span class="s2">"error"</span><span class="p">,</span>
 </span><span data-line="139">            <span class="n">data</span><span class="o">=</span><span class="p">{</span>
-</span><span data-line="140">                <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">),</span>
+</span><span data-line="140">                <span class="s2">"error"</span><span class="p">:</span> <span class="n">_error_text</span><span class="p">(</span><span class="n">error</span><span class="p">),</span>
 </span><span data-line="141">                <span class="s2">"error_type"</span><span class="p">:</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span>
 </span><span data-line="142">            <span class="p">},</span>
 </span><span data-line="143">        <span class="p">)</span>
@@ -374,189 +374,191 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="216">            <span class="n">span</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_spans</span><span class="p">[</span><span class="n">key</span><span class="p">]</span>
 </span><span data-line="217">            <span class="n">span</span><span class="p">[</span><span class="s2">"end_time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
 </span><span data-line="218">            <span class="n">span</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"error"</span>
-</span><span data-line="219">            <span class="n">span</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+</span><span data-line="219">            <span class="n">span</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_error_text</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
 </span><span data-line="220">
-</span><span data-line="221">            <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"[TRACE] Span </span><span class="si">{</span><span class="n">span</span><span class="p">[</span><span class="s1">'span_id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> failed for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
+</span><span data-line="221">            <span class="n">logging</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+</span><span data-line="222">                <span class="sa">f</span><span class="s2">"[TRACE] Span </span><span class="si">{</span><span class="n">span</span><span class="p">[</span><span class="s1">'span_id'</span><span class="p">]</span><span class="si">}</span><span class="s2"> failed for </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">span</span><span class="p">[</span><span class="s1">'error'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="223">            <span class="p">)</span></div>
 </div>
 
-</span><span data-line="222">
-</span><span data-line="223">
+</span><span data-line="224">
+</span><span data-line="225">
 <div class="viewcode-block" id="MetricsCollectorMiddleware">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.MetricsCollectorMiddleware">[docs]</a>
-</span><span data-line="224"><span class="k">class</span><span class="w"> </span><span class="nc">MetricsCollectorMiddleware</span><span class="p">(</span><span class="n">Middleware</span><span class="p">):</span>
-</span><span data-line="225"><span class="w">    </span><span class="sd">"""Enhanced metrics middleware with histogram support.</span>
-</span><span data-line="226">
-</span><span data-line="227"><span class="sd">    Collects detailed metrics about task execution.</span>
-</span><span data-line="228"><span class="sd">    """</span>
-</span><span data-line="229">
-</span><span data-line="230">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">metrics_backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="231"><span class="w">        </span><span class="sd">"""Initialize metrics collector.</span>
-</span><span data-line="232">
-</span><span data-line="233"><span class="sd">        Args:</span>
-</span><span data-line="234"><span class="sd">            metrics_backend: Optional metrics backend (prometheus, statsd, datadog)</span>
-</span><span data-line="235"><span class="sd">        """</span>
-</span><span data-line="236">        <span class="bp">self</span><span class="o">.</span><span class="n">metrics_backend</span> <span class="o">=</span> <span class="n">metrics_backend</span>
-</span><span data-line="237">        <span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="238">        <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="239">            <span class="s2">"success"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="240">            <span class="s2">"error"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
-</span><span data-line="241">        <span class="p">}</span>
-</span><span data-line="242">        <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span data-line="243">
+</span><span data-line="226"><span class="k">class</span><span class="w"> </span><span class="nc">MetricsCollectorMiddleware</span><span class="p">(</span><span class="n">Middleware</span><span class="p">):</span>
+</span><span data-line="227"><span class="w">    </span><span class="sd">"""Enhanced metrics middleware with histogram support.</span>
+</span><span data-line="228">
+</span><span data-line="229"><span class="sd">    Collects detailed metrics about task execution.</span>
+</span><span data-line="230"><span class="sd">    """</span>
+</span><span data-line="231">
+</span><span data-line="232">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">metrics_backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="233"><span class="w">        </span><span class="sd">"""Initialize metrics collector.</span>
+</span><span data-line="234">
+</span><span data-line="235"><span class="sd">        Args:</span>
+</span><span data-line="236"><span class="sd">            metrics_backend: Optional metrics backend (prometheus, statsd, datadog)</span>
+</span><span data-line="237"><span class="sd">        """</span>
+</span><span data-line="238">        <span class="bp">self</span><span class="o">.</span><span class="n">metrics_backend</span> <span class="o">=</span> <span class="n">metrics_backend</span>
+</span><span data-line="239">        <span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="240">        <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="241">            <span class="s2">"success"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="242">            <span class="s2">"error"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+</span><span data-line="243">        <span class="p">}</span>
+</span><span data-line="244">        <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span data-line="245">
 <div class="viewcode-block" id="MetricsCollectorMiddleware.before_compute">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.MetricsCollectorMiddleware.before_compute">[docs]</a>
-</span><span data-line="244">    <span class="k">def</span><span class="w"> </span><span class="nf">before_compute</span><span class="p">(</span>
-</span><span data-line="245">        <span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="246">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="247"><span class="w">        </span><span class="sd">"""Track function invocation (base.Middleware protocol)."""</span>
-</span><span data-line="248">        <span class="n">func_name</span> <span class="o">=</span> <span class="n">_func_name</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
-</span><span data-line="249">        <span class="k">if</span> <span class="n">func_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">:</span>
-</span><span data-line="250">            <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">[</span><span class="n">func_name</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="251">        <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">[</span><span class="n">func_name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span></div>
+</span><span data-line="246">    <span class="k">def</span><span class="w"> </span><span class="nf">before_compute</span><span class="p">(</span>
+</span><span data-line="247">        <span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="248">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="249"><span class="w">        </span><span class="sd">"""Track function invocation (base.Middleware protocol)."""</span>
+</span><span data-line="250">        <span class="n">func_name</span> <span class="o">=</span> <span class="n">_func_name</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+</span><span data-line="251">        <span class="k">if</span> <span class="n">func_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">:</span>
+</span><span data-line="252">            <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">[</span><span class="n">func_name</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="253">        <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="p">[</span><span class="n">func_name</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span></div>
 
-</span><span data-line="252">
+</span><span data-line="254">
 <div class="viewcode-block" id="MetricsCollectorMiddleware.after_compute">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.MetricsCollectorMiddleware.after_compute">[docs]</a>
-</span><span data-line="253">    <span class="k">def</span><span class="w"> </span><span class="nf">after_compute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="s2">"ComputationResult"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="254"><span class="w">        </span><span class="sd">"""Record successful completion metrics (base.Middleware protocol)."""</span>
-</span><span data-line="255">        <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"success"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-</span><span data-line="256">        <span class="n">duration</span> <span class="o">=</span> <span class="n">_duration_seconds</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="257">        <span class="k">if</span> <span class="n">duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="258">            <span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span></div>
+</span><span data-line="255">    <span class="k">def</span><span class="w"> </span><span class="nf">after_compute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="s2">"ComputationResult"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="256"><span class="w">        </span><span class="sd">"""Record successful completion metrics (base.Middleware protocol)."""</span>
+</span><span data-line="257">        <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"success"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
+</span><span data-line="258">        <span class="n">duration</span> <span class="o">=</span> <span class="n">_duration_seconds</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="259">        <span class="k">if</span> <span class="n">duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="260">            <span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">duration</span><span class="p">)</span></div>
 
-</span><span data-line="259">
+</span><span data-line="261">
 <div class="viewcode-block" id="MetricsCollectorMiddleware.on_error">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.MetricsCollectorMiddleware.on_error">[docs]</a>
-</span><span data-line="260">    <span class="k">def</span><span class="w"> </span><span class="nf">on_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="261"><span class="w">        </span><span class="sd">"""Record error metrics (base.Middleware protocol)."""</span>
-</span><span data-line="262">        <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span></div>
+</span><span data-line="262">    <span class="k">def</span><span class="w"> </span><span class="nf">on_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="263"><span class="w">        </span><span class="sd">"""Record error metrics (base.Middleware protocol)."""</span>
+</span><span data-line="264">        <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"error"</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span></div>
 
-</span><span data-line="263">
+</span><span data-line="265">
 <div class="viewcode-block" id="MetricsCollectorMiddleware.get_metrics">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.MetricsCollectorMiddleware.get_metrics">[docs]</a>
-</span><span data-line="264">    <span class="k">def</span><span class="w"> </span><span class="nf">get_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="265"><span class="w">        </span><span class="sd">"""Get collected metrics.</span>
-</span><span data-line="266">
-</span><span data-line="267"><span class="sd">        Returns:</span>
-</span><span data-line="268"><span class="sd">            Dictionary of metrics</span>
-</span><span data-line="269"><span class="sd">        """</span>
-</span><span data-line="270">        <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="271">            <span class="s2">"total_tasks"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
-</span><span data-line="272">            <span class="s2">"successful_tasks"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"success"</span><span class="p">],</span>
-</span><span data-line="273">            <span class="s2">"failed_tasks"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"error"</span><span class="p">],</span>
-</span><span data-line="274">            <span class="s2">"function_counts"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-</span><span data-line="275">        <span class="p">}</span>
-</span><span data-line="276">
-</span><span data-line="277">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">:</span>
-</span><span data-line="278">            <span class="n">metrics</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="279">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
-</span><span data-line="280">                <span class="s2">"min"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
-</span><span data-line="281">                <span class="s2">"max"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
-</span><span data-line="282">                <span class="s2">"avg"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
-</span><span data-line="283">                <span class="s2">"total"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
-</span><span data-line="284">            <span class="p">}</span>
-</span><span data-line="285">
-</span><span data-line="286">        <span class="k">return</span> <span class="n">metrics</span></div>
+</span><span data-line="266">    <span class="k">def</span><span class="w"> </span><span class="nf">get_metrics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="267"><span class="w">        </span><span class="sd">"""Get collected metrics.</span>
+</span><span data-line="268">
+</span><span data-line="269"><span class="sd">        Returns:</span>
+</span><span data-line="270"><span class="sd">            Dictionary of metrics</span>
+</span><span data-line="271"><span class="sd">        """</span>
+</span><span data-line="272">        <span class="n">metrics</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="273">            <span class="s2">"total_tasks"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="o">.</span><span class="n">values</span><span class="p">()),</span>
+</span><span data-line="274">            <span class="s2">"successful_tasks"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"success"</span><span class="p">],</span>
+</span><span data-line="275">            <span class="s2">"failed_tasks"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_status_counts</span><span class="p">[</span><span class="s2">"error"</span><span class="p">],</span>
+</span><span data-line="276">            <span class="s2">"function_counts"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_function_counts</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
+</span><span data-line="277">        <span class="p">}</span>
+</span><span data-line="278">
+</span><span data-line="279">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">:</span>
+</span><span data-line="280">            <span class="n">metrics</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="281">                <span class="s2">"count"</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
+</span><span data-line="282">                <span class="s2">"min"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
+</span><span data-line="283">                <span class="s2">"max"</span><span class="p">:</span> <span class="nb">max</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
+</span><span data-line="284">                <span class="s2">"avg"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">)</span> <span class="o">/</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
+</span><span data-line="285">                <span class="s2">"total"</span><span class="p">:</span> <span class="nb">sum</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_durations</span><span class="p">),</span>
+</span><span data-line="286">            <span class="p">}</span>
+</span><span data-line="287">
+</span><span data-line="288">        <span class="k">return</span> <span class="n">metrics</span></div>
 </div>
 
-</span><span data-line="287">
-</span><span data-line="288">
+</span><span data-line="289">
+</span><span data-line="290">
 <div class="viewcode-block" id="CompositeMiddleware">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.CompositeMiddleware">[docs]</a>
-</span><span data-line="289"><span class="k">class</span><span class="w"> </span><span class="nc">CompositeMiddleware</span><span class="p">(</span><span class="n">Middleware</span><span class="p">):</span>
-</span><span data-line="290"><span class="w">    </span><span class="sd">"""Combines multiple middleware into one.</span>
-</span><span data-line="291">
-</span><span data-line="292"><span class="sd">    Allows using multiple middleware together.</span>
-</span><span data-line="293"><span class="sd">    """</span>
-</span><span data-line="294">
-</span><span data-line="295">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">middlewares</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="296"><span class="w">        </span><span class="sd">"""Initialize composite middleware.</span>
-</span><span data-line="297">
-</span><span data-line="298"><span class="sd">        Args:</span>
-</span><span data-line="299"><span class="sd">            middlewares: List of middleware to combine</span>
-</span><span data-line="300"><span class="sd">        """</span>
-</span><span data-line="301">        <span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span> <span class="o">=</span> <span class="n">middlewares</span>
-</span><span data-line="302">
+</span><span data-line="291"><span class="k">class</span><span class="w"> </span><span class="nc">CompositeMiddleware</span><span class="p">(</span><span class="n">Middleware</span><span class="p">):</span>
+</span><span data-line="292"><span class="w">    </span><span class="sd">"""Combines multiple middleware into one.</span>
+</span><span data-line="293">
+</span><span data-line="294"><span class="sd">    Allows using multiple middleware together.</span>
+</span><span data-line="295"><span class="sd">    """</span>
+</span><span data-line="296">
+</span><span data-line="297">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">middlewares</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="298"><span class="w">        </span><span class="sd">"""Initialize composite middleware.</span>
+</span><span data-line="299">
+</span><span data-line="300"><span class="sd">        Args:</span>
+</span><span data-line="301"><span class="sd">            middlewares: List of middleware to combine</span>
+</span><span data-line="302"><span class="sd">        """</span>
+</span><span data-line="303">        <span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span> <span class="o">=</span> <span class="n">middlewares</span>
+</span><span data-line="304">
 <div class="viewcode-block" id="CompositeMiddleware.before_compute">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.CompositeMiddleware.before_compute">[docs]</a>
-</span><span data-line="303">    <span class="k">def</span><span class="w"> </span><span class="nf">before_compute</span><span class="p">(</span>
-</span><span data-line="304">        <span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="305">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="306"><span class="w">        </span><span class="sd">"""Call before_compute on all middleware (base.Middleware protocol)."""</span>
-</span><span data-line="307">        <span class="n">call_hooks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span><span class="p">,</span> <span class="s2">"before_compute"</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span></div>
+</span><span data-line="305">    <span class="k">def</span><span class="w"> </span><span class="nf">before_compute</span><span class="p">(</span>
+</span><span data-line="306">        <span class="bp">self</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="307">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="308"><span class="w">        </span><span class="sd">"""Call before_compute on all middleware (base.Middleware protocol)."""</span>
+</span><span data-line="309">        <span class="n">call_hooks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span><span class="p">,</span> <span class="s2">"before_compute"</span><span class="p">,</span> <span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span></div>
 
-</span><span data-line="308">
+</span><span data-line="310">
 <div class="viewcode-block" id="CompositeMiddleware.after_compute">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.CompositeMiddleware.after_compute">[docs]</a>
-</span><span data-line="309">    <span class="k">def</span><span class="w"> </span><span class="nf">after_compute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="s2">"ComputationResult"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="310"><span class="w">        </span><span class="sd">"""Call after_compute on all middleware (base.Middleware protocol)."""</span>
-</span><span data-line="311">        <span class="n">call_hooks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span><span class="p">,</span> <span class="s2">"after_compute"</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span></div>
+</span><span data-line="311">    <span class="k">def</span><span class="w"> </span><span class="nf">after_compute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="s2">"ComputationResult"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="312"><span class="w">        </span><span class="sd">"""Call after_compute on all middleware (base.Middleware protocol)."""</span>
+</span><span data-line="313">        <span class="n">call_hooks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span><span class="p">,</span> <span class="s2">"after_compute"</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span></div>
 
-</span><span data-line="312">
+</span><span data-line="314">
 <div class="viewcode-block" id="CompositeMiddleware.on_error">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.CompositeMiddleware.on_error">[docs]</a>
-</span><span data-line="313">    <span class="k">def</span><span class="w"> </span><span class="nf">on_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="314"><span class="w">        </span><span class="sd">"""Call on_error on all middleware (base.Middleware protocol)."""</span>
-</span><span data-line="315">        <span class="n">call_hooks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span><span class="p">,</span> <span class="s2">"on_error"</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span></div>
+</span><span data-line="315">    <span class="k">def</span><span class="w"> </span><span class="nf">on_error</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">error</span><span class="p">:</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="316"><span class="w">        </span><span class="sd">"""Call on_error on all middleware (base.Middleware protocol)."""</span>
+</span><span data-line="317">        <span class="n">call_hooks</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">middlewares</span><span class="p">,</span> <span class="s2">"on_error"</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="316">
-</span><span data-line="317">
-</span><span data-line="318"><span class="c1"># Pre-configured middleware combinations</span>
+</span><span data-line="318">
 </span><span data-line="319">
-</span><span data-line="320">
+</span><span data-line="320"><span class="c1"># Pre-configured middleware combinations</span>
+</span><span data-line="321">
+</span><span data-line="322">
 <div class="viewcode-block" id="create_observability_middleware">
 <a class="viewcode-back" href="../../_autosummary/au.hooks.html#au.create_observability_middleware">[docs]</a>
-</span><span data-line="321"><span class="k">def</span><span class="w"> </span><span class="nf">create_observability_middleware</span><span class="p">(</span>
-</span><span data-line="322">    <span class="n">logging_level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"INFO"</span><span class="p">,</span>
-</span><span data-line="323">    <span class="n">enable_metrics</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="324">    <span class="n">enable_tracing</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
-</span><span data-line="325">    <span class="n">on_start</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TaskEventHandler</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="326">    <span class="n">on_complete</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TaskEventHandler</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="327">    <span class="n">on_error</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TaskEventHandler</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="328"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Middleware</span><span class="p">:</span>
-</span><span data-line="329"><span class="w">    </span><span class="sd">"""Create a complete observability middleware stack.</span>
-</span><span data-line="330">
-</span><span data-line="331"><span class="sd">    Args:</span>
-</span><span data-line="332"><span class="sd">        logging_level: Logging level</span>
-</span><span data-line="333"><span class="sd">        enable_metrics: Enable metrics collection</span>
-</span><span data-line="334"><span class="sd">        enable_tracing: Enable distributed tracing</span>
-</span><span data-line="335"><span class="sd">        on_start: Optional start hook</span>
-</span><span data-line="336"><span class="sd">        on_complete: Optional completion hook</span>
-</span><span data-line="337"><span class="sd">        on_error: Optional error hook</span>
-</span><span data-line="338">
-</span><span data-line="339"><span class="sd">    Returns:</span>
-</span><span data-line="340"><span class="sd">        Composite middleware with all observability features</span>
-</span><span data-line="341"><span class="sd">    """</span>
-</span><span data-line="342">    <span class="kn">from</span><span class="w"> </span><span class="nn">au.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggingMiddleware</span>
-</span><span data-line="343">
-</span><span data-line="344">    <span class="n">middlewares</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="323"><span class="k">def</span><span class="w"> </span><span class="nf">create_observability_middleware</span><span class="p">(</span>
+</span><span data-line="324">    <span class="n">logging_level</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"INFO"</span><span class="p">,</span>
+</span><span data-line="325">    <span class="n">enable_metrics</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="326">    <span class="n">enable_tracing</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+</span><span data-line="327">    <span class="n">on_start</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TaskEventHandler</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="328">    <span class="n">on_complete</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TaskEventHandler</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="329">    <span class="n">on_error</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">TaskEventHandler</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="330"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Middleware</span><span class="p">:</span>
+</span><span data-line="331"><span class="w">    </span><span class="sd">"""Create a complete observability middleware stack.</span>
+</span><span data-line="332">
+</span><span data-line="333"><span class="sd">    Args:</span>
+</span><span data-line="334"><span class="sd">        logging_level: Logging level</span>
+</span><span data-line="335"><span class="sd">        enable_metrics: Enable metrics collection</span>
+</span><span data-line="336"><span class="sd">        enable_tracing: Enable distributed tracing</span>
+</span><span data-line="337"><span class="sd">        on_start: Optional start hook</span>
+</span><span data-line="338"><span class="sd">        on_complete: Optional completion hook</span>
+</span><span data-line="339"><span class="sd">        on_error: Optional error hook</span>
+</span><span data-line="340">
+</span><span data-line="341"><span class="sd">    Returns:</span>
+</span><span data-line="342"><span class="sd">        Composite middleware with all observability features</span>
+</span><span data-line="343"><span class="sd">    """</span>
+</span><span data-line="344">    <span class="kn">from</span><span class="w"> </span><span class="nn">au.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">LoggingMiddleware</span>
 </span><span data-line="345">
-</span><span data-line="346">    <span class="c1"># Add logging</span>
-</span><span data-line="347">    <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LoggingMiddleware</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging_level</span><span class="p">))</span>
-</span><span data-line="348">
-</span><span data-line="349">    <span class="c1"># Add hooks if provided</span>
-</span><span data-line="350">    <span class="k">if</span> <span class="n">on_start</span> <span class="ow">or</span> <span class="n">on_complete</span> <span class="ow">or</span> <span class="n">on_error</span><span class="p">:</span>
-</span><span data-line="351">        <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span data-line="352">            <span class="n">HooksMiddleware</span><span class="p">(</span>
-</span><span data-line="353">                <span class="n">on_start</span><span class="o">=</span><span class="n">on_start</span><span class="p">,</span>
-</span><span data-line="354">                <span class="n">on_complete</span><span class="o">=</span><span class="n">on_complete</span><span class="p">,</span>
-</span><span data-line="355">                <span class="n">on_error</span><span class="o">=</span><span class="n">on_error</span><span class="p">,</span>
-</span><span data-line="356">            <span class="p">)</span>
-</span><span data-line="357">        <span class="p">)</span>
-</span><span data-line="358">
-</span><span data-line="359">    <span class="c1"># Add metrics</span>
-</span><span data-line="360">    <span class="k">if</span> <span class="n">enable_metrics</span><span class="p">:</span>
-</span><span data-line="361">        <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MetricsCollectorMiddleware</span><span class="p">())</span>
-</span><span data-line="362">
-</span><span data-line="363">    <span class="c1"># Add tracing</span>
-</span><span data-line="364">    <span class="k">if</span> <span class="n">enable_tracing</span><span class="p">:</span>
-</span><span data-line="365">        <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">TracingMiddleware</span><span class="p">())</span>
-</span><span data-line="366">
-</span><span data-line="367">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">middlewares</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="368">        <span class="k">return</span> <span class="n">middlewares</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="369">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="370">        <span class="k">return</span> <span class="n">CompositeMiddleware</span><span class="p">(</span><span class="n">middlewares</span><span class="p">)</span></div>
+</span><span data-line="346">    <span class="n">middlewares</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="347">
+</span><span data-line="348">    <span class="c1"># Add logging</span>
+</span><span data-line="349">    <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">LoggingMiddleware</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging_level</span><span class="p">))</span>
+</span><span data-line="350">
+</span><span data-line="351">    <span class="c1"># Add hooks if provided</span>
+</span><span data-line="352">    <span class="k">if</span> <span class="n">on_start</span> <span class="ow">or</span> <span class="n">on_complete</span> <span class="ow">or</span> <span class="n">on_error</span><span class="p">:</span>
+</span><span data-line="353">        <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span data-line="354">            <span class="n">HooksMiddleware</span><span class="p">(</span>
+</span><span data-line="355">                <span class="n">on_start</span><span class="o">=</span><span class="n">on_start</span><span class="p">,</span>
+</span><span data-line="356">                <span class="n">on_complete</span><span class="o">=</span><span class="n">on_complete</span><span class="p">,</span>
+</span><span data-line="357">                <span class="n">on_error</span><span class="o">=</span><span class="n">on_error</span><span class="p">,</span>
+</span><span data-line="358">            <span class="p">)</span>
+</span><span data-line="359">        <span class="p">)</span>
+</span><span data-line="360">
+</span><span data-line="361">    <span class="c1"># Add metrics</span>
+</span><span data-line="362">    <span class="k">if</span> <span class="n">enable_metrics</span><span class="p">:</span>
+</span><span data-line="363">        <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">MetricsCollectorMiddleware</span><span class="p">())</span>
+</span><span data-line="364">
+</span><span data-line="365">    <span class="c1"># Add tracing</span>
+</span><span data-line="366">    <span class="k">if</span> <span class="n">enable_tracing</span><span class="p">:</span>
+</span><span data-line="367">        <span class="n">middlewares</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">TracingMiddleware</span><span class="p">())</span>
+</span><span data-line="368">
+</span><span data-line="369">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">middlewares</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="370">        <span class="k">return</span> <span class="n">middlewares</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="371">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="372">        <span class="k">return</span> <span class="n">CompositeMiddleware</span><span class="p">(</span><span class="n">middlewares</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -585,7 +587,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=dc233e31"></script>
+      <script src="../../_static/documentation_options.js?v=34399df3"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

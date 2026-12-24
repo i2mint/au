@@ -457,293 +457,294 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="321">        <span class="c1"># older than the lease (a crash's) no longer counts (i2mint/au#36).</span>
 </span><span data-line="322">        <span class="n">lease</span> <span class="o">=</span> <span class="n">_reservation_lease</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>  <span class="c1"># a bad setting raises before reserving</span>
 </span><span data-line="323">        <span class="n">reservation</span> <span class="o">=</span> <span class="n">ComputationResult</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">)</span>
-</span><span data-line="324">        <span class="c1"># Any mapping, as the workers' writes: not only a ComputationStore.</span>
-</span><span data-line="325">        <span class="n">reserved</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_base</span><span class="o">.</span><span class="n">_write_unless</span><span class="p">(</span>
-</span><span data-line="326">            <span class="n">store</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">reservation</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">_IN_FLIGHT</span><span class="p">,</span> <span class="n">stale_after</span><span class="o">=</span><span class="n">lease</span>
-</span><span data-line="327">        <span class="p">)</span>
-</span><span data-line="328">        <span class="k">if</span> <span class="ow">not</span> <span class="n">reserved</span><span class="p">:</span>
-</span><span data-line="329">            <span class="k">return</span> <span class="n">key</span>
-</span><span data-line="330">
-</span><span data-line="331">    <span class="k">if</span> <span class="n">retry_policy</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="332">        <span class="n">func</span> <span class="o">=</span> <span class="n">_WithRetryPolicy</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">retry_policy</span><span class="p">)</span>
-</span><span data-line="333">
-</span><span data-line="334">    <span class="c1"># Launch task. A launch that raises must not leave the key RUNNING for good</span>
-</span><span data-line="335">    <span class="c1"># (a resubmit with the same key would be taken for a live duplicate).</span>
-</span><span data-line="336">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="337">        <span class="n">backend</span><span class="o">.</span><span class="n">launch</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
-</span><span data-line="338">    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="339">        <span class="n">store</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">ComputationResult</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">FAILED</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
-</span><span data-line="340">        <span class="k">raise</span>
-</span><span data-line="341">
-</span><span data-line="342">    <span class="k">return</span> <span class="n">key</span>
-</span><span data-line="343">
+</span><span data-line="324">        <span class="n">_base</span><span class="o">.</span><span class="n">_settled</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="n">key</span><span class="p">)</span>  <span class="c1"># a run whose process was killed is not in flight</span>
+</span><span data-line="325">        <span class="c1"># Any mapping, as the workers' writes: not only a ComputationStore.</span>
+</span><span data-line="326">        <span class="n">reserved</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_base</span><span class="o">.</span><span class="n">_write_unless</span><span class="p">(</span>
+</span><span data-line="327">            <span class="n">store</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">reservation</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">_IN_FLIGHT</span><span class="p">,</span> <span class="n">stale_after</span><span class="o">=</span><span class="n">lease</span>
+</span><span data-line="328">        <span class="p">)</span>
+</span><span data-line="329">        <span class="k">if</span> <span class="ow">not</span> <span class="n">reserved</span><span class="p">:</span>
+</span><span data-line="330">            <span class="k">return</span> <span class="n">key</span>
+</span><span data-line="331">
+</span><span data-line="332">    <span class="k">if</span> <span class="n">retry_policy</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="333">        <span class="n">func</span> <span class="o">=</span> <span class="n">_WithRetryPolicy</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">retry_policy</span><span class="p">)</span>
+</span><span data-line="334">
+</span><span data-line="335">    <span class="c1"># Launch task. A launch that raises must not leave the key RUNNING for good</span>
+</span><span data-line="336">    <span class="c1"># (a resubmit with the same key would be taken for a live duplicate).</span>
+</span><span data-line="337">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="338">        <span class="n">backend</span><span class="o">.</span><span class="n">launch</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="339">    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="340">        <span class="n">store</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">ComputationResult</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">FAILED</span><span class="p">,</span> <span class="n">error</span><span class="o">=</span><span class="n">e</span><span class="p">)</span>
+</span><span data-line="341">        <span class="k">raise</span>
+</span><span data-line="342">
+</span><span data-line="343">    <span class="k">return</span> <span class="n">key</span>
 </span><span data-line="344">
+</span><span data-line="345">
 <div class="viewcode-block" id="get_result">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.get_result">[docs]</a>
-</span><span data-line="345"><span class="k">def</span><span class="w"> </span><span class="nf">get_result</span><span class="p">(</span>
-</span><span data-line="346">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="347">    <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="348">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="349"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="350"><span class="w">    </span><span class="sd">"""Get result for a task ID.</span>
-</span><span data-line="351">
-</span><span data-line="352"><span class="sd">    Args:</span>
-</span><span data-line="353"><span class="sd">        task_id: Task ID returned from submit_task</span>
-</span><span data-line="354"><span class="sd">        timeout: Optional timeout in seconds</span>
-</span><span data-line="355"><span class="sd">        store: Optional store (uses default if not provided)</span>
-</span><span data-line="356">
-</span><span data-line="357"><span class="sd">    Returns:</span>
-</span><span data-line="358"><span class="sd">        Task result</span>
-</span><span data-line="359">
-</span><span data-line="360"><span class="sd">    Raises:</span>
-</span><span data-line="361"><span class="sd">        TimeoutError: If timeout exceeded</span>
-</span><span data-line="362"><span class="sd">        Exception: If task failed</span>
-</span><span data-line="363">
-</span><span data-line="364"><span class="sd">    Example::</span>
-</span><span data-line="365"><span class="sd">        task_id = submit_task(my_func, 5)</span>
-</span><span data-line="366"><span class="sd">        result = get_result(task_id, timeout=10)</span>
-</span><span data-line="367"><span class="sd">    """</span>
-</span><span data-line="368">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="369">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
-</span><span data-line="370">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
+</span><span data-line="346"><span class="k">def</span><span class="w"> </span><span class="nf">get_result</span><span class="p">(</span>
+</span><span data-line="347">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="348">    <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="349">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="350"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="351"><span class="w">    </span><span class="sd">"""Get result for a task ID.</span>
+</span><span data-line="352">
+</span><span data-line="353"><span class="sd">    Args:</span>
+</span><span data-line="354"><span class="sd">        task_id: Task ID returned from submit_task</span>
+</span><span data-line="355"><span class="sd">        timeout: Optional timeout in seconds</span>
+</span><span data-line="356"><span class="sd">        store: Optional store (uses default if not provided)</span>
+</span><span data-line="357">
+</span><span data-line="358"><span class="sd">    Returns:</span>
+</span><span data-line="359"><span class="sd">        Task result</span>
+</span><span data-line="360">
+</span><span data-line="361"><span class="sd">    Raises:</span>
+</span><span data-line="362"><span class="sd">        TimeoutError: If timeout exceeded</span>
+</span><span data-line="363"><span class="sd">        Exception: If task failed</span>
+</span><span data-line="364">
+</span><span data-line="365"><span class="sd">    Example::</span>
+</span><span data-line="366"><span class="sd">        task_id = submit_task(my_func, 5)</span>
+</span><span data-line="367"><span class="sd">        result = get_result(task_id, timeout=10)</span>
+</span><span data-line="368"><span class="sd">    """</span>
+</span><span data-line="369">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="370">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">_default_backend</span><span class="p">)</span>
+</span><span data-line="371">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span></div>
 
-</span><span data-line="371">
 </span><span data-line="372">
+</span><span data-line="373">
 <div class="viewcode-block" id="get_status">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.get_status">[docs]</a>
-</span><span data-line="373"><span class="k">def</span><span class="w"> </span><span class="nf">get_status</span><span class="p">(</span>
-</span><span data-line="374">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="375">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="376"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationStatus</span><span class="p">:</span>
-</span><span data-line="377"><span class="w">    </span><span class="sd">"""Get status for a task ID.</span>
-</span><span data-line="378">
-</span><span data-line="379"><span class="sd">    Args:</span>
-</span><span data-line="380"><span class="sd">        task_id: Task ID returned from submit_task</span>
-</span><span data-line="381"><span class="sd">        store: Optional store (uses default if not provided)</span>
-</span><span data-line="382">
-</span><span data-line="383"><span class="sd">    Returns:</span>
-</span><span data-line="384"><span class="sd">        Task status (PENDING, RUNNING, COMPLETED, FAILED)</span>
-</span><span data-line="385">
-</span><span data-line="386"><span class="sd">    Example::</span>
-</span><span data-line="387"><span class="sd">        task_id = submit_task(my_func, 5)</span>
-</span><span data-line="388"><span class="sd">        status = get_status(task_id)</span>
-</span><span data-line="389"><span class="sd">        if status == ComputationStatus.COMPLETED:</span>
-</span><span data-line="390"><span class="sd">            result = get_result(task_id)</span>
-</span><span data-line="391"><span class="sd">    """</span>
-</span><span data-line="392">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="393">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
-</span><span data-line="394">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_status</span><span class="p">()</span></div>
+</span><span data-line="374"><span class="k">def</span><span class="w"> </span><span class="nf">get_status</span><span class="p">(</span>
+</span><span data-line="375">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="376">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="377"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationStatus</span><span class="p">:</span>
+</span><span data-line="378"><span class="w">    </span><span class="sd">"""Get status for a task ID.</span>
+</span><span data-line="379">
+</span><span data-line="380"><span class="sd">    Args:</span>
+</span><span data-line="381"><span class="sd">        task_id: Task ID returned from submit_task</span>
+</span><span data-line="382"><span class="sd">        store: Optional store (uses default if not provided)</span>
+</span><span data-line="383">
+</span><span data-line="384"><span class="sd">    Returns:</span>
+</span><span data-line="385"><span class="sd">        Task status (PENDING, RUNNING, COMPLETED, FAILED)</span>
+</span><span data-line="386">
+</span><span data-line="387"><span class="sd">    Example::</span>
+</span><span data-line="388"><span class="sd">        task_id = submit_task(my_func, 5)</span>
+</span><span data-line="389"><span class="sd">        status = get_status(task_id)</span>
+</span><span data-line="390"><span class="sd">        if status == ComputationStatus.COMPLETED:</span>
+</span><span data-line="391"><span class="sd">            result = get_result(task_id)</span>
+</span><span data-line="392"><span class="sd">    """</span>
+</span><span data-line="393">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="394">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">_default_backend</span><span class="p">)</span>
+</span><span data-line="395">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_status</span><span class="p">()</span></div>
 
-</span><span data-line="395">
 </span><span data-line="396">
+</span><span data-line="397">
 <div class="viewcode-block" id="is_ready">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.is_ready">[docs]</a>
-</span><span data-line="397"><span class="k">def</span><span class="w"> </span><span class="nf">is_ready</span><span class="p">(</span>
-</span><span data-line="398">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="399">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="400"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="401"><span class="w">    </span><span class="sd">"""Check if task is ready (completed or failed).</span>
-</span><span data-line="402">
-</span><span data-line="403"><span class="sd">    Args:</span>
-</span><span data-line="404"><span class="sd">        task_id: Task ID returned from submit_task</span>
-</span><span data-line="405"><span class="sd">        store: Optional store (uses default if not provided)</span>
-</span><span data-line="406">
-</span><span data-line="407"><span class="sd">    Returns:</span>
-</span><span data-line="408"><span class="sd">        True if task is complete, False otherwise</span>
-</span><span data-line="409">
-</span><span data-line="410"><span class="sd">    Example::</span>
-</span><span data-line="411"><span class="sd">        task_id = submit_task(my_func, 5)</span>
-</span><span data-line="412"><span class="sd">        while not is_ready(task_id):</span>
-</span><span data-line="413"><span class="sd">            time.sleep(0.1)</span>
-</span><span data-line="414"><span class="sd">        result = get_result(task_id)</span>
-</span><span data-line="415"><span class="sd">    """</span>
-</span><span data-line="416">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="417">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
-</span><span data-line="418">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">is_ready</span><span class="p">()</span></div>
+</span><span data-line="398"><span class="k">def</span><span class="w"> </span><span class="nf">is_ready</span><span class="p">(</span>
+</span><span data-line="399">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="400">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="401"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="402"><span class="w">    </span><span class="sd">"""Check if task is ready (completed or failed).</span>
+</span><span data-line="403">
+</span><span data-line="404"><span class="sd">    Args:</span>
+</span><span data-line="405"><span class="sd">        task_id: Task ID returned from submit_task</span>
+</span><span data-line="406"><span class="sd">        store: Optional store (uses default if not provided)</span>
+</span><span data-line="407">
+</span><span data-line="408"><span class="sd">    Returns:</span>
+</span><span data-line="409"><span class="sd">        True if task is complete, False otherwise</span>
+</span><span data-line="410">
+</span><span data-line="411"><span class="sd">    Example::</span>
+</span><span data-line="412"><span class="sd">        task_id = submit_task(my_func, 5)</span>
+</span><span data-line="413"><span class="sd">        while not is_ready(task_id):</span>
+</span><span data-line="414"><span class="sd">            time.sleep(0.1)</span>
+</span><span data-line="415"><span class="sd">        result = get_result(task_id)</span>
+</span><span data-line="416"><span class="sd">    """</span>
+</span><span data-line="417">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="418">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">_default_backend</span><span class="p">)</span>
+</span><span data-line="419">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">is_ready</span><span class="p">()</span></div>
 
-</span><span data-line="419">
 </span><span data-line="420">
+</span><span data-line="421">
 <div class="viewcode-block" id="cancel_task">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.cancel_task">[docs]</a>
-</span><span data-line="421"><span class="k">def</span><span class="w"> </span><span class="nf">cancel_task</span><span class="p">(</span>
-</span><span data-line="422">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="423">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="424">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="425"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="426"><span class="w">    </span><span class="sd">"""Cancel a running task.</span>
-</span><span data-line="427">
-</span><span data-line="428"><span class="sd">    Args:</span>
-</span><span data-line="429"><span class="sd">        task_id: Task ID to cancel</span>
-</span><span data-line="430"><span class="sd">        backend: Optional backend (uses default if not provided)</span>
-</span><span data-line="431"><span class="sd">        store: Optional store (uses default if not provided)</span>
-</span><span data-line="432">
-</span><span data-line="433"><span class="sd">    Returns:</span>
-</span><span data-line="434"><span class="sd">        True if cancellation was attempted, False otherwise</span>
-</span><span data-line="435">
-</span><span data-line="436"><span class="sd">    Example::</span>
-</span><span data-line="437"><span class="sd">        task_id = submit_task(long_running_func)</span>
-</span><span data-line="438"><span class="sd">        cancel_task(task_id)</span>
-</span><span data-line="439"><span class="sd">    """</span>
-</span><span data-line="440">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
-</span><span data-line="441">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="442">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span>
-</span><span data-line="443">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span></div>
+</span><span data-line="422"><span class="k">def</span><span class="w"> </span><span class="nf">cancel_task</span><span class="p">(</span>
+</span><span data-line="423">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="424">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="425">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="426"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="427"><span class="w">    </span><span class="sd">"""Cancel a running task.</span>
+</span><span data-line="428">
+</span><span data-line="429"><span class="sd">    Args:</span>
+</span><span data-line="430"><span class="sd">        task_id: Task ID to cancel</span>
+</span><span data-line="431"><span class="sd">        backend: Optional backend (uses default if not provided)</span>
+</span><span data-line="432"><span class="sd">        store: Optional store (uses default if not provided)</span>
+</span><span data-line="433">
+</span><span data-line="434"><span class="sd">    Returns:</span>
+</span><span data-line="435"><span class="sd">        True if cancellation was attempted, False otherwise</span>
+</span><span data-line="436">
+</span><span data-line="437"><span class="sd">    Example::</span>
+</span><span data-line="438"><span class="sd">        task_id = submit_task(long_running_func)</span>
+</span><span data-line="439"><span class="sd">        cancel_task(task_id)</span>
+</span><span data-line="440"><span class="sd">    """</span>
+</span><span data-line="441">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
+</span><span data-line="442">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="443">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span>
+</span><span data-line="444">    <span class="k">return</span> <span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span></div>
 
-</span><span data-line="444">
 </span><span data-line="445">
+</span><span data-line="446">
 <div class="viewcode-block" id="async_task">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.async_task">[docs]</a>
-</span><span data-line="446"><span class="nd">@contextmanager</span>
-</span><span data-line="447"><span class="k">def</span><span class="w"> </span><span class="nf">async_task</span><span class="p">(</span>
-</span><span data-line="448">    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
-</span><span data-line="449">    <span class="o">*</span><span class="n">args</span><span class="p">,</span>
-</span><span data-line="450">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="451">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="452">    <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="453">    <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-</span><span data-line="454"><span class="p">):</span>
-</span><span data-line="455"><span class="w">    </span><span class="sd">"""Context manager for async task execution.</span>
-</span><span data-line="456">
-</span><span data-line="457"><span class="sd">    The task is submitted on enter and its result retrieved on exit, as</span>
-</span><span data-line="458"><span class="sd">    ``handle.result`` (or ``handle.error``, if it failed or the timeout passed).</span>
-</span><span data-line="459">
-</span><span data-line="460"><span class="sd">    Args:</span>
-</span><span data-line="461"><span class="sd">        func: Function to execute</span>
-</span><span data-line="462"><span class="sd">        *args: Positional arguments</span>
-</span><span data-line="463"><span class="sd">        backend: Optional backend</span>
-</span><span data-line="464"><span class="sd">        store: Optional store</span>
-</span><span data-line="465"><span class="sd">        timeout: Seconds to wait for the result on exit. None: until the task ends, so</span>
-</span><span data-line="466"><span class="sd">            give one where its outcome may be missing (a worker that is killed, a</span>
-</span><span data-line="467"><span class="sd">            result that the disk refuses, a record that has expired). When the body of</span>
-</span><span data-line="468"><span class="sd">            the ``with`` raises, the exit waits only if a timeout is given.</span>
-</span><span data-line="469"><span class="sd">        **kwargs: Keyword arguments</span>
-</span><span data-line="470">
-</span><span data-line="471"><span class="sd">    Yields:</span>
-</span><span data-line="472"><span class="sd">        ComputationHandle for the task</span>
-</span><span data-line="473">
-</span><span data-line="474"><span class="sd">    Example::</span>
-</span><span data-line="475"><span class="sd">        with async_task(my_func, 5, multiplier=2) as handle:</span>
-</span><span data-line="476"><span class="sd">            # Do other work while task runs</span>
-</span><span data-line="477"><span class="sd">            print("Working...")</span>
-</span><span data-line="478"><span class="sd">        # Result is ready here</span>
-</span><span data-line="479"><span class="sd">        print(f"Result: {handle.result}")</span>
-</span><span data-line="480"><span class="sd">    """</span>
-</span><span data-line="481">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
-</span><span data-line="482">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="483">
-</span><span data-line="484">    <span class="c1"># Submit task</span>
-</span><span data-line="485">    <span class="n">task_id</span> <span class="o">=</span> <span class="n">submit_task</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="486">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span>
-</span><span data-line="487">
-</span><span data-line="488">    <span class="k">def</span><span class="w"> </span><span class="nf">attach_outcome</span><span class="p">(</span><span class="n">timeout</span><span class="p">):</span>
-</span><span data-line="489"><span class="w">        </span><span class="sd">"""Put the result, or the error, on the handle for convenience."""</span>
-</span><span data-line="490">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="491">            <span class="n">handle</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
-</span><span data-line="492">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="493">            <span class="n">handle</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">e</span>
-</span><span data-line="494">
-</span><span data-line="495">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="496">        <span class="k">yield</span> <span class="n">handle</span>
-</span><span data-line="497">    <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
-</span><span data-line="498">        <span class="n">attach_outcome</span><span class="p">(</span><span class="n">timeout</span><span class="p">)</span>
-</span><span data-line="499">        <span class="k">raise</span>
-</span><span data-line="500">    <span class="n">attach_outcome</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">timeout</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">timeout</span><span class="p">)</span></div>
+</span><span data-line="447"><span class="nd">@contextmanager</span>
+</span><span data-line="448"><span class="k">def</span><span class="w"> </span><span class="nf">async_task</span><span class="p">(</span>
+</span><span data-line="449">    <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+</span><span data-line="450">    <span class="o">*</span><span class="n">args</span><span class="p">,</span>
+</span><span data-line="451">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="452">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="453">    <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="454">    <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+</span><span data-line="455"><span class="p">):</span>
+</span><span data-line="456"><span class="w">    </span><span class="sd">"""Context manager for async task execution.</span>
+</span><span data-line="457">
+</span><span data-line="458"><span class="sd">    The task is submitted on enter and its result retrieved on exit, as</span>
+</span><span data-line="459"><span class="sd">    ``handle.result`` (or ``handle.error``, if it failed or the timeout passed).</span>
+</span><span data-line="460">
+</span><span data-line="461"><span class="sd">    Args:</span>
+</span><span data-line="462"><span class="sd">        func: Function to execute</span>
+</span><span data-line="463"><span class="sd">        *args: Positional arguments</span>
+</span><span data-line="464"><span class="sd">        backend: Optional backend</span>
+</span><span data-line="465"><span class="sd">        store: Optional store</span>
+</span><span data-line="466"><span class="sd">        timeout: Seconds to wait for the result on exit. None: until the task ends, so</span>
+</span><span data-line="467"><span class="sd">            give one where its outcome may be missing (a worker that is killed, a</span>
+</span><span data-line="468"><span class="sd">            result that the disk refuses, a record that has expired). When the body of</span>
+</span><span data-line="469"><span class="sd">            the ``with`` raises, the exit waits only if a timeout is given.</span>
+</span><span data-line="470"><span class="sd">        **kwargs: Keyword arguments</span>
+</span><span data-line="471">
+</span><span data-line="472"><span class="sd">    Yields:</span>
+</span><span data-line="473"><span class="sd">        ComputationHandle for the task</span>
+</span><span data-line="474">
+</span><span data-line="475"><span class="sd">    Example::</span>
+</span><span data-line="476"><span class="sd">        with async_task(my_func, 5, multiplier=2) as handle:</span>
+</span><span data-line="477"><span class="sd">            # Do other work while task runs</span>
+</span><span data-line="478"><span class="sd">            print("Working...")</span>
+</span><span data-line="479"><span class="sd">        # Result is ready here</span>
+</span><span data-line="480"><span class="sd">        print(f"Result: {handle.result}")</span>
+</span><span data-line="481"><span class="sd">    """</span>
+</span><span data-line="482">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
+</span><span data-line="483">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="484">
+</span><span data-line="485">    <span class="c1"># Submit task</span>
+</span><span data-line="486">    <span class="n">task_id</span> <span class="o">=</span> <span class="n">submit_task</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="487">    <span class="n">handle</span> <span class="o">=</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span>
+</span><span data-line="488">
+</span><span data-line="489">    <span class="k">def</span><span class="w"> </span><span class="nf">attach_outcome</span><span class="p">(</span><span class="n">timeout</span><span class="p">):</span>
+</span><span data-line="490"><span class="w">        </span><span class="sd">"""Put the result, or the error, on the handle for convenience."""</span>
+</span><span data-line="491">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="492">            <span class="n">handle</span><span class="o">.</span><span class="n">result</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">)</span>
+</span><span data-line="493">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="494">            <span class="n">handle</span><span class="o">.</span><span class="n">error</span> <span class="o">=</span> <span class="n">e</span>
+</span><span data-line="495">
+</span><span data-line="496">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="497">        <span class="k">yield</span> <span class="n">handle</span>
+</span><span data-line="498">    <span class="k">except</span> <span class="ne">BaseException</span><span class="p">:</span>
+</span><span data-line="499">        <span class="n">attach_outcome</span><span class="p">(</span><span class="n">timeout</span><span class="p">)</span>
+</span><span data-line="500">        <span class="k">raise</span>
+</span><span data-line="501">    <span class="n">attach_outcome</span><span class="p">(</span><span class="n">math</span><span class="o">.</span><span class="n">inf</span> <span class="k">if</span> <span class="n">timeout</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">timeout</span><span class="p">)</span></div>
 
-</span><span data-line="501">
 </span><span data-line="502">
+</span><span data-line="503">
 <div class="viewcode-block" id="get_handle">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.get_handle">[docs]</a>
-</span><span data-line="503"><span class="k">def</span><span class="w"> </span><span class="nf">get_handle</span><span class="p">(</span>
-</span><span data-line="504">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="505">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="506">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="507"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationHandle</span><span class="p">:</span>
-</span><span data-line="508"><span class="w">    </span><span class="sd">"""Get a handle for a task ID.</span>
-</span><span data-line="509">
-</span><span data-line="510"><span class="sd">    Args:</span>
-</span><span data-line="511"><span class="sd">        task_id: Task ID</span>
-</span><span data-line="512"><span class="sd">        backend: Optional backend</span>
-</span><span data-line="513"><span class="sd">        store: Optional store</span>
-</span><span data-line="514">
-</span><span data-line="515"><span class="sd">    Returns:</span>
-</span><span data-line="516"><span class="sd">        ComputationHandle instance</span>
-</span><span data-line="517">
-</span><span data-line="518"><span class="sd">    Example::</span>
-</span><span data-line="519"><span class="sd">        task_id = submit_task(my_func, 5)</span>
-</span><span data-line="520"><span class="sd">        handle = get_handle(task_id)</span>
-</span><span data-line="521"><span class="sd">        result = handle.get_result(timeout=10)</span>
-</span><span data-line="522"><span class="sd">    """</span>
-</span><span data-line="523">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
-</span><span data-line="524">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="525">    <span class="k">return</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span></div>
+</span><span data-line="504"><span class="k">def</span><span class="w"> </span><span class="nf">get_handle</span><span class="p">(</span>
+</span><span data-line="505">    <span class="n">task_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="506">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="507">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="508"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationHandle</span><span class="p">:</span>
+</span><span data-line="509"><span class="w">    </span><span class="sd">"""Get a handle for a task ID.</span>
+</span><span data-line="510">
+</span><span data-line="511"><span class="sd">    Args:</span>
+</span><span data-line="512"><span class="sd">        task_id: Task ID</span>
+</span><span data-line="513"><span class="sd">        backend: Optional backend</span>
+</span><span data-line="514"><span class="sd">        store: Optional store</span>
+</span><span data-line="515">
+</span><span data-line="516"><span class="sd">    Returns:</span>
+</span><span data-line="517"><span class="sd">        ComputationHandle instance</span>
+</span><span data-line="518">
+</span><span data-line="519"><span class="sd">    Example::</span>
+</span><span data-line="520"><span class="sd">        task_id = submit_task(my_func, 5)</span>
+</span><span data-line="521"><span class="sd">        handle = get_handle(task_id)</span>
+</span><span data-line="522"><span class="sd">        result = handle.get_result(timeout=10)</span>
+</span><span data-line="523"><span class="sd">    """</span>
+</span><span data-line="524">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
+</span><span data-line="525">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="526">    <span class="k">return</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">backend</span><span class="p">)</span></div>
 
-</span><span data-line="526">
 </span><span data-line="527">
+</span><span data-line="528">
 <div class="viewcode-block" id="submit_many">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.submit_many">[docs]</a>
-</span><span data-line="528"><span class="k">def</span><span class="w"> </span><span class="nf">submit_many</span><span class="p">(</span>
-</span><span data-line="529">    <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]],</span>
-</span><span data-line="530">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="531">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="532"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="533"><span class="w">    </span><span class="sd">"""Submit multiple tasks at once.</span>
-</span><span data-line="534">
-</span><span data-line="535"><span class="sd">    Args:</span>
-</span><span data-line="536"><span class="sd">        tasks: List of (func, args, kwargs) tuples</span>
-</span><span data-line="537"><span class="sd">        backend: Optional backend</span>
-</span><span data-line="538"><span class="sd">        store: Optional store</span>
-</span><span data-line="539">
-</span><span data-line="540"><span class="sd">    Returns:</span>
-</span><span data-line="541"><span class="sd">        List of task IDs</span>
-</span><span data-line="542">
-</span><span data-line="543"><span class="sd">    Example::</span>
-</span><span data-line="544"><span class="sd">        tasks = [</span>
-</span><span data-line="545"><span class="sd">            (func1, (1,), {}),</span>
-</span><span data-line="546"><span class="sd">            (func2, (2,), {'multiplier': 3}),</span>
-</span><span data-line="547"><span class="sd">        ]</span>
-</span><span data-line="548"><span class="sd">        task_ids = submit_many(tasks)</span>
-</span><span data-line="549"><span class="sd">    """</span>
-</span><span data-line="550">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
-</span><span data-line="551">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="552">
-</span><span data-line="553">    <span class="n">task_ids</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="554">    <span class="k">for</span> <span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">:</span>
-</span><span data-line="555">        <span class="n">task_id</span> <span class="o">=</span> <span class="n">_submit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
-</span><span data-line="556">        <span class="n">task_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span>
-</span><span data-line="557">
-</span><span data-line="558">    <span class="k">return</span> <span class="n">task_ids</span></div>
+</span><span data-line="529"><span class="k">def</span><span class="w"> </span><span class="nf">submit_many</span><span class="p">(</span>
+</span><span data-line="530">    <span class="n">tasks</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Callable</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">,</span> <span class="nb">dict</span><span class="p">]],</span>
+</span><span data-line="531">    <span class="n">backend</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationBackend</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="532">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="533"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="534"><span class="w">    </span><span class="sd">"""Submit multiple tasks at once.</span>
+</span><span data-line="535">
+</span><span data-line="536"><span class="sd">    Args:</span>
+</span><span data-line="537"><span class="sd">        tasks: List of (func, args, kwargs) tuples</span>
+</span><span data-line="538"><span class="sd">        backend: Optional backend</span>
+</span><span data-line="539"><span class="sd">        store: Optional store</span>
+</span><span data-line="540">
+</span><span data-line="541"><span class="sd">    Returns:</span>
+</span><span data-line="542"><span class="sd">        List of task IDs</span>
+</span><span data-line="543">
+</span><span data-line="544"><span class="sd">    Example::</span>
+</span><span data-line="545"><span class="sd">        tasks = [</span>
+</span><span data-line="546"><span class="sd">            (func1, (1,), {}),</span>
+</span><span data-line="547"><span class="sd">            (func2, (2,), {'multiplier': 3}),</span>
+</span><span data-line="548"><span class="sd">        ]</span>
+</span><span data-line="549"><span class="sd">        task_ids = submit_many(tasks)</span>
+</span><span data-line="550"><span class="sd">    """</span>
+</span><span data-line="551">    <span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span> <span class="k">if</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_backend</span><span class="p">()</span>
+</span><span data-line="552">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="553">
+</span><span data-line="554">    <span class="n">task_ids</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="555">    <span class="k">for</span> <span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span> <span class="ow">in</span> <span class="n">tasks</span><span class="p">:</span>
+</span><span data-line="556">        <span class="n">task_id</span> <span class="o">=</span> <span class="n">_submit</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="n">backend</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+</span><span data-line="557">        <span class="n">task_ids</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">task_id</span><span class="p">)</span>
+</span><span data-line="558">
+</span><span data-line="559">    <span class="k">return</span> <span class="n">task_ids</span></div>
 
-</span><span data-line="559">
 </span><span data-line="560">
+</span><span data-line="561">
 <div class="viewcode-block" id="get_many">
 <a class="viewcode-back" href="../../_autosummary/au.api.html#au.get_many">[docs]</a>
-</span><span data-line="561"><span class="k">def</span><span class="w"> </span><span class="nf">get_many</span><span class="p">(</span>
-</span><span data-line="562">    <span class="n">task_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
-</span><span data-line="563">    <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="564">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="565"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="566"><span class="w">    </span><span class="sd">"""Get results for multiple tasks.</span>
-</span><span data-line="567">
-</span><span data-line="568"><span class="sd">    Args:</span>
-</span><span data-line="569"><span class="sd">        task_ids: List of task IDs</span>
-</span><span data-line="570"><span class="sd">        timeout: Optional timeout (applies to each task)</span>
-</span><span data-line="571"><span class="sd">        store: Optional store</span>
-</span><span data-line="572">
-</span><span data-line="573"><span class="sd">    Returns:</span>
-</span><span data-line="574"><span class="sd">        List of results</span>
-</span><span data-line="575">
-</span><span data-line="576"><span class="sd">    Example::</span>
-</span><span data-line="577"><span class="sd">        task_ids = submit_many(tasks)</span>
-</span><span data-line="578"><span class="sd">        results = get_many(task_ids, timeout=10)</span>
-</span><span data-line="579"><span class="sd">    """</span>
-</span><span data-line="580">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
-</span><span data-line="581">
-</span><span data-line="582">    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="583">    <span class="k">for</span> <span class="n">task_id</span> <span class="ow">in</span> <span class="n">task_ids</span><span class="p">:</span>
-</span><span data-line="584">        <span class="n">result</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
-</span><span data-line="585">        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="586">
-</span><span data-line="587">    <span class="k">return</span> <span class="n">results</span></div>
+</span><span data-line="562"><span class="k">def</span><span class="w"> </span><span class="nf">get_many</span><span class="p">(</span>
+</span><span data-line="563">    <span class="n">task_ids</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">],</span>
+</span><span data-line="564">    <span class="n">timeout</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="565">    <span class="n">store</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">ComputationStore</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="566"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="567"><span class="w">    </span><span class="sd">"""Get results for multiple tasks.</span>
+</span><span data-line="568">
+</span><span data-line="569"><span class="sd">    Args:</span>
+</span><span data-line="570"><span class="sd">        task_ids: List of task IDs</span>
+</span><span data-line="571"><span class="sd">        timeout: Optional timeout (applies to each task)</span>
+</span><span data-line="572"><span class="sd">        store: Optional store</span>
+</span><span data-line="573">
+</span><span data-line="574"><span class="sd">    Returns:</span>
+</span><span data-line="575"><span class="sd">        List of results</span>
+</span><span data-line="576">
+</span><span data-line="577"><span class="sd">    Example::</span>
+</span><span data-line="578"><span class="sd">        task_ids = submit_many(tasks)</span>
+</span><span data-line="579"><span class="sd">        results = get_many(task_ids, timeout=10)</span>
+</span><span data-line="580"><span class="sd">    """</span>
+</span><span data-line="581">    <span class="n">store</span> <span class="o">=</span> <span class="n">store</span> <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_get_default_store</span><span class="p">()</span>
+</span><span data-line="582">
+</span><span data-line="583">    <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="584">    <span class="k">for</span> <span class="n">task_id</span> <span class="ow">in</span> <span class="n">task_ids</span><span class="p">:</span>
+</span><span data-line="585">        <span class="n">result</span> <span class="o">=</span> <span class="n">get_result</span><span class="p">(</span><span class="n">task_id</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">)</span>
+</span><span data-line="586">        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="587">
+</span><span data-line="588">    <span class="k">return</span> <span class="n">results</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -772,7 +773,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=dc233e31"></script>
+      <script src="../../_static/documentation_options.js?v=34399df3"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

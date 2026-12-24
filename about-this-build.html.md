@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-24 08:43 UTC** from commit 8aabf1b on branch master, for **au 0.1.27** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:53 UTC** from commit 0ac5e64 on branch master, for **au 0.1.28** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,9 +9,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35 |
+| Commit              | 0ac5e6409f45271f47c109764e0ab6682094b89f |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.27                                   |
+| Tags at this commit | 0.1.28                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/au             |
 
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/au                                                                     |
-| Run          | 51547885337                                                                   |
+| Run          | 51549565739                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 1e89905a7cf30a42d5cd902796b300a79481955b (in the history of the built commit) |
+| Event commit | 8c599e233764a5b23e6aab326069701260c54ac7 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.27, the same as the documented version.
+Latest release: 0.1.28, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35
+git checkout 0ac5e6409f45271f47c109764e0ab6682094b89f
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

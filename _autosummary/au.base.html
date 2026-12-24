@@ -915,6 +915,15 @@ processes.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">au.base.</span></span><span class="sig-name descname"><span class="pre">ProcessBackend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middleware</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/au/base.html#ProcessBackend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#au.base.ProcessBackend" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#au.base.ComputationBackend" title="au.base.ComputationBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComputationBackend</span></code></a></p>
 <p>Execute computations in separate processes with middleware support.</p>
+<p>A process that is killed leaves its task RUNNING until that is noticed, which
+nothing does by itself: the task is recorded as FAILED when it is next asked about
+through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
+submitted again, at the next launch, or at a <code class="docutils literal notranslate"><span class="pre">terminate</span></code>. The middleware ran in
+that process, and hears nothing of it.</p>
+<p>Not noticed: a process that ends by itself, with an exit code, before it wrote
+anything for a key without a reservation (a launch by <code class="docutils literal notranslate"><span class="pre">async_compute</span></code>), since that
+reads as a deleted record; and, in a store that does not keep <code class="docutils literal notranslate"><span class="pre">metadata</span></code>, a run
+that had started.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -1178,7 +1187,7 @@ have run, so one hook cannot leave another middleware’s key registered.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="au.base.compute_and_record">
-<span class="sig-prename descclassname"><span class="pre">au.base.</span></span><span class="sig-name descname"><span class="pre">compute_and_record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middleware</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/au/base.html#compute_and_record"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#au.base.compute_and_record" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">au.base.</span></span><span class="sig-name descname"><span class="pre">compute_and_record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middleware</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">launch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/au/base.html#compute_and_record"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#au.base.compute_and_record" title="Link to this definition">#</a></dt>
 <dd><p>Run <code class="docutils literal notranslate"><span class="pre">func</span></code>, record its outcome under <code class="docutils literal notranslate"><span class="pre">key</span></code>, and drive the middleware.</p>
 <p>The body the thread and queue workers run, and ProcessBackend’s child. Once
 <code class="docutils literal notranslate"><span class="pre">before_compute</span></code> has run, exactly one of <code class="docutils literal notranslate"><span class="pre">after_compute</span></code> / <code class="docutils literal notranslate"><span class="pre">on_error</span></code>
@@ -1186,7 +1195,9 @@ runs too, whatever fails (a hook, the RUNNING write, the COMPLETED write, the
 FAILED write), so middleware that registers a key in one can always release
 it in the other. A <code class="docutils literal notranslate"><span class="pre">BaseException</span></code> (<code class="docutils literal notranslate"><span class="pre">asyncio.CancelledError</span></code>,
 <code class="docutils literal notranslate"><span class="pre">SystemExit</span></code>, even <code class="docutils literal notranslate"><span class="pre">sys.exit(0)</span></code>) is recorded as FAILED like any error,
-then re-raised (i2mint/au#12). A cancellation already recorded is final.</p>
+then re-raised (i2mint/au#12). A cancellation already recorded is final.
+<code class="docutils literal notranslate"><span class="pre">launch</span></code> names this run in its RUNNING record’s metadata, for a backend that has
+to tell it from another run under the same key.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
@@ -1263,7 +1274,7 @@ reader in another time zone reads the same instant.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=dc233e31"></script>
+      <script src="../_static/documentation_options.js?v=34399df3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

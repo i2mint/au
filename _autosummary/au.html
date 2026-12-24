@@ -1392,6 +1392,15 @@ processes.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">au.</span></span><span class="sig-name descname"><span class="pre">ProcessBackend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">middleware</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/au/base.html#ProcessBackend"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#au.ProcessBackend" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference internal" href="au.base.html#au.base.ComputationBackend" title="au.base.ComputationBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">ComputationBackend</span></code></a></p>
 <p>Execute computations in separate processes with middleware support.</p>
+<p>A process that is killed leaves its task RUNNING until that is noticed, which
+nothing does by itself: the task is recorded as FAILED when it is next asked about
+through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
+submitted again, at the next launch, or at a <code class="docutils literal notranslate"><span class="pre">terminate</span></code>. The middleware ran in
+that process, and hears nothing of it.</p>
+<p>Not noticed: a process that ends by itself, with an exit code, before it wrote
+anything for a key without a reservation (a launch by <code class="docutils literal notranslate"><span class="pre">async_compute</span></code>), since that
+reads as a deleted record; and, in a store that does not keep <code class="docutils literal notranslate"><span class="pre">metadata</span></code>, a run
+that had started.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -3000,7 +3009,7 @@ result = get_result(task_id, timeout=10)</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=dc233e31"></script>
+      <script src="../_static/documentation_options.js?v=34399df3"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

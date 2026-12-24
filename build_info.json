@@ -1,34 +1,34 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T08:43:44Z",
+  "built_at": "2026-12-24T08:53:58Z",
   "package": {
     "name": "au",
-    "version": "0.1.27",
+    "version": "0.1.28",
     "display_name": "au",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35",
-    "short_commit": "8aabf1b",
+    "commit": "0ac5e6409f45271f47c109764e0ab6682094b89f",
+    "short_commit": "0ac5e64",
     "branch": "master",
     "tags": [
-      "0.1.27"
+      "0.1.28"
     ],
     "dirty": false,
     "remote_url": "https://github.com/i2mint/au",
-    "commit_url": "https://github.com/i2mint/au/commit/8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35",
+    "commit_url": "https://github.com/i2mint/au/commit/0ac5e6409f45271f47c109764e0ab6682094b89f",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "i2mint/au",
-    "sha": "1e89905a7cf30a42d5cd902796b300a79481955b",
+    "sha": "8c599e233764a5b23e6aab326069701260c54ac7",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "51547885337",
-    "run_url": "https://github.com/i2mint/au/actions/runs/51547885337",
+    "run_id": "51549565739",
+    "run_url": "https://github.com/i2mint/au/actions/runs/51549565739",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,11 +62,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.27",
+    "latest": "0.1.28",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/i2mint/au && cd au\ngit checkout 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/i2mint/au && cd au\ngit checkout 0ac5e6409f45271f47c109764e0ab6682094b89f\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

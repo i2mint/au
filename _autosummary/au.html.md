@@ -690,6 +690,17 @@ Bases: [`ComputationBackend`](au.base.html.md#au.base.ComputationBackend)
 
 Execute computations in separate processes with middleware support.
 
+A process that is killed leaves its task RUNNING until that is noticed, which
+nothing does by itself: the task is recorded as FAILED when it is next asked about
+through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
+submitted again, at the next launch, or at a `terminate`. The middleware ran in
+that process, and hears nothing of it.
+
+Not noticed: a process that ends by itself, with an exit code, before it wrote
+anything for a key without a reservation (a launch by `async_compute`), since that
+reads as a deleted record; and, in a store that does not keep `metadata`, a run
+that had started.
+
 #### launch(func, args, kwargs, key, store=None)
 
 Launch computation in a new process.

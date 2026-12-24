@@ -1,4 +1,4 @@
-> built 2026-12-24 08:43 UTC from 8aabf1b (master) · au 0.1.27. Details: build_info.json
+> built 2026-12-24 08:53 UTC from 0ac5e64 (master) · au 0.1.28. Details: build_info.json
 
 # index.html.md
 
@@ -1287,6 +1287,17 @@ Base class for errors that should not be retried.
 Bases: [`ComputationBackend`](_autosummary/au.base.html.md#au.base.ComputationBackend)
 
 Execute computations in separate processes with middleware support.
+
+A process that is killed leaves its task RUNNING until that is noticed, which
+nothing does by itself: the task is recorded as FAILED when it is next asked about
+through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
+submitted again, at the next launch, or at a `terminate`. The middleware ran in
+that process, and hears nothing of it.
+
+Not noticed: a process that ends by itself, with an exit code, before it wrote
+anything for a key without a reservation (a launch by `async_compute`), since that
+reads as a deleted record; and, in a store that does not keep `metadata`, a run
+that had started.
 
 #### launch(func, args, kwargs, key, store=None)
 
@@ -3249,6 +3260,17 @@ Bases: [`ComputationBackend`](_autosummary/au.base.html.md#au.base.ComputationBa
 
 Execute computations in separate processes with middleware support.
 
+A process that is killed leaves its task RUNNING until that is noticed, which
+nothing does by itself: the task is recorded as FAILED when it is next asked about
+through this backend (a handle, the simple API, a workflow, the HTTP interfaces),
+submitted again, at the next launch, or at a `terminate`. The middleware ran in
+that process, and hears nothing of it.
+
+Not noticed: a process that ends by itself, with an exit code, before it wrote
+anything for a key without a reservation (a launch by `async_compute`), since that
+reads as a deleted record; and, in a store that does not keep `metadata`, a run
+that had started.
+
 #### launch(func, args, kwargs, key, store=None)
 
 Launch computation in a new process.
@@ -3444,7 +3466,7 @@ have run, so one hook cannot leave another middleware’s key registered.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### au.base.compute_and_record(func, args, kwargs, `*`, key, store, middleware)
+### au.base.compute_and_record(func, args, kwargs, `*`, key, store, middleware, launch=None)
 
 Run `func`, record its outcome under `key`, and drive the middleware.
 
@@ -3455,6 +3477,8 @@ FAILED write), so middleware that registers a key in one can always release
 it in the other. A `BaseException` (`asyncio.CancelledError`,
 `SystemExit`, even `sys.exit(0)`) is recorded as FAILED like any error,
 then re-raised (i2mint/au#12). A cancellation already recorded is final.
+`launch` names this run in its RUNNING record’s metadata, for a backend that has
+to tell it from another run under the same key.
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
@@ -4743,7 +4767,7 @@ require integration with the async_compute decorator.
 
 # About this build
 
-This documentation was built on **2026-12-24 08:43 UTC** from commit 8aabf1b on branch master, for **au 0.1.27** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:53 UTC** from commit 0ac5e64 on branch master, for **au 0.1.28** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -4752,9 +4776,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35 |
+| Commit              | 0ac5e6409f45271f47c109764e0ab6682094b89f |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.27                                   |
+| Tags at this commit | 0.1.28                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/au             |
 
@@ -4763,9 +4787,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/au                                                                     |
-| Run          | 51547885337                                                                   |
+| Run          | 51549565739                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 1e89905a7cf30a42d5cd902796b300a79481955b (in the history of the built commit) |
+| Event commit | 8c599e233764a5b23e6aab326069701260c54ac7 (in the history of the built commit) |
 
 ## Tools
 
@@ -4790,13 +4814,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.27, the same as the documented version.
+Latest release: 0.1.28, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35
+git checkout 0ac5e6409f45271f47c109764e0ab6682094b89f
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

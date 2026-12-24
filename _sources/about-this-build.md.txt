@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-24 08:43 UTC** from commit <a href="https://github.com/i2mint/au/commit/8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35"><code>8aabf1b</code></a> on branch <code>master</code>, for **au 0.1.27** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-24 08:53 UTC** from commit <a href="https://github.com/i2mint/au/commit/0ac5e6409f45271f47c109764e0ab6682094b89f"><code>0ac5e64</code></a> on branch <code>master</code>, for **au 0.1.28** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,9 +15,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/au/commit/8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35"><code>8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35</code></a> |
+| Commit | <a href="https://github.com/i2mint/au/commit/0ac5e6409f45271f47c109764e0ab6682094b89f"><code>0ac5e6409f45271f47c109764e0ab6682094b89f</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | <code>0.1.27</code> |
+| Tags at this commit | <code>0.1.28</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/i2mint/au</code> |
 
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>i2mint/au</code> |
-| Run | <a href="https://github.com/i2mint/au/actions/runs/51547885337">51547885337</a> |
+| Run | <a href="https://github.com/i2mint/au/actions/runs/51549565739">51549565739</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>1e89905a7cf30a42d5cd902796b300a79481955b</code> (in the history of the built commit) |
+| Event commit | <code>8c599e233764a5b23e6aab326069701260c54ac7</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/au/0.1.27/">0.1.27</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/au/0.1.28/">0.1.28</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35
+git checkout 0ac5e6409f45271f47c109764e0ab6682094b89f
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
