@@ -1,6 +1,6 @@
 metric,value
 schema_version,1.0
-timestamp,2026-12-24T08:42:49.248381Z
+timestamp,2026-12-24T08:42:52.788221Z
 commit_sha,1e89905a7cf30a42d5cd902796b300a79481955b
 commit_message,"Flask answers for a failed or cancelled task as FastAPI does (#53)
 
@@ -43,4 +43,4 @@ metrics.coverage.branch_coverage,0.0
 metrics.coverage.statements_covered,0
 metrics.coverage.statements_total,0
 metrics.coverage.error,No coverage file found
-collection_duration_seconds,1.233283281326294
+collection_duration_seconds,1.5268278121948242

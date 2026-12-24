@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 1.233283281326294,
+  "collection_duration_seconds": 1.5268278121948242,
   "commit_message": "Flask answers for a failed or cancelled task as FastAPI does (#53)\n\n* Flask answers for a failed or cancelled task as FastAPI does\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n* An error of the store is not one of the task\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>\n\n---------\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "1e89905a7cf30a42d5cd902796b300a79481955b",
   "metrics": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:42:49.248381Z",
+  "timestamp": "2026-12-24T08:42:52.788221Z",
   "workflow_status": {}
 }
