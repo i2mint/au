@@ -650,9 +650,18 @@ def _stand_in_class(type_name: str) -> type[StoredError]:
     )
 
 
+class _InvalidStoreKey(ValueError, KeyError):
+    """A key the store cannot hold: a KeyError too, so ``in`` and ``get`` answer."""
+
+    __str__ = Exception.__str__  # KeyError's shows the repr of the message
+
+
 class FileSystemStore(ComputationStore):
     """
     Store computation results in the filesystem with automatic cleanup.
+
+    A key, followed by ``suffix``, is the name of its file: one that cannot be a file
+    name (with a ``/``, say) is refused with a ``ValueError`` that is a ``KeyError`` too.
 
     >>> import tempfile
     >>> with tempfile.TemporaryDirectory() as tmpdir:
@@ -759,8 +768,15 @@ class FileSystemStore(ComputationStore):
         }
 
     def _get_path(self, key: str) -> Path:
-        """Get the full path for a key."""
-        return self.base_path / f"{key}{self.suffix}"
+        """Get the full path for a key: a file directly in the store's folder."""
+        name = f"{key}{self.suffix}"
+        if (
+            name in ("", ".", "..")
+            or any(char in name for char in "/\\\0")
+            or Path(name).name != name  # on Windows, a drive
+        ):
+            raise _InvalidStoreKey(f"Not a file name, so not a key: {key!r}")
+        return self.base_path / name
 
     def _maybe_cleanup(self) -> None:
         """Randomly trigger cleanup based on probability."""
