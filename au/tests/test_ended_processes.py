@@ -50,6 +50,41 @@ def _same(x):
     return x
 
 
+class Watched(FileSystemStore):
+    """Notes whether its lock is held at each read and write."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.held, self.seen = [], []
+
+    @contextmanager
+    def exclusive(self, key):
+        with super().exclusive(key):
+            self.held.append(key)
+            yield
+            self.held.pop()
+
+    def _read(self, key):
+        self.seen.append(("read", bool(self.held)))
+        return super()._read(key)
+
+    def __setitem__(self, key, result):
+        self.seen.append(("write", bool(self.held)))
+        super().__setitem__(key, result)
+
+
+class OwnCompareAndSet(FileSystemStore):
+    """Notes what is written by its ``write_unless``."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.writes = []
+
+    def write_unless(self, key, result, **kwargs):
+        self.writes.append(result.status)
+        return super().write_unless(key, result, **kwargs)
+
+
 @pytest.fixture
 def store(tmp_path):
     return FileSystemStore(tmp_path)
@@ -272,32 +307,14 @@ def test_a_process_is_not_put_back_over_a_new_launch(store, monkeypatch):
 
 
 def test_the_record_is_looked_at_and_written_under_the_lock_of_the_store(tmp_path):
-    held, seen = [], []
-
-    class Watched(FileSystemStore):
-        @contextmanager
-        def exclusive(self, key):
-            with super().exclusive(key):
-                held.append(key)
-                yield
-                held.pop()
-
-        def _read(self, key):
-            seen.append(("read", bool(held)))
-            return super()._read(key)
-
-        def __setitem__(self, key, result):
-            seen.append(("write", bool(held)))
-            super().__setitem__(key, result)
-
     store = Watched(tmp_path)
     backend = ProcessBackend(store)
     backend.launch(_exit, (3,), {}, "k", store)
     _ended(backend, "k")
-    seen.clear()
+    store.seen.clear()
     assert backend._settle("k")
-    assert {"read", "write"} == {what for what, _ in seen}
-    assert all(under_lock for _, under_lock in seen)
+    assert {"read", "write"} == {what for what, _ in store.seen}
+    assert all(under_lock for _, under_lock in store.seen)
 
 
 def test_a_process_launched_by_a_subclass_in_its_own_way_is_dropped(store):
@@ -310,14 +327,7 @@ def test_a_process_launched_by_a_subclass_in_its_own_way_is_dropped(store):
 
 
 def test_a_store_with_a_compare_and_set_of_its_own_is_asked_for_it(tmp_path):
-    class Own(FileSystemStore):
-        writes = []
-
-        def write_unless(self, key, result, **kwargs):
-            self.writes.append(result.status)
-            return super().write_unless(key, result, **kwargs)
-
-    store = Own(tmp_path)
+    store = OwnCompareAndSet(tmp_path)
     backend = ProcessBackend(store)
     backend.launch(_exit, (3,), {}, "k", store)
     _ended(backend, "k")
