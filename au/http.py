@@ -44,6 +44,7 @@ from au.base import (
     ComputationResult,
     ComputationBackend,
     ComputationStore,
+    _settled,
     _value_of,
     moment_iso,
 )
@@ -148,13 +149,29 @@ def _timing(result: ComputationResult) -> dict[str, Any]:
     }
 
 
+def _record(
+    task_id: str, store: ComputationStore, backend: ComputationBackend
+) -> ComputationResult:
+    """The record of a task (``KeyError`` if there is none), after the backend has
+    recorded the end of a process that was killed."""
+    record = store[task_id]
+    if not record.is_ready and _settled(backend, task_id):
+        return store[task_id]
+    return record
+
+
 def _outcome(
-    task_id: str, store: ComputationStore, *, wait: bool, timeout: Optional[float]
+    task_id: str,
+    store: ComputationStore,
+    backend: ComputationBackend,
+    *,
+    wait: bool,
+    timeout: Optional[float],
 ) -> dict[str, Any]:
     """What a task's result route answers, at once or with ``wait`` when it ends (a
     ``TimeoutError`` if it does not within ``timeout`` seconds, or 30). All of it is
     from one record; an error of the store itself is raised."""
-    handle = ComputationHandle(task_id, store)
+    handle = ComputationHandle(task_id, store, backend)
     if wait:
         try:
             handle.get_result(timeout=_wait_seconds(timeout))
@@ -285,7 +302,7 @@ def mk_http_interface(
     def get_task_status(task_id: str):
         """Get the status of a task."""
         try:
-            record = _store[task_id]  # one read: status and timing agree
+            record = _record(task_id, _store, _backend)  # one: status and timing agree
             return TaskStatusResponse(
                 task_id=task_id, status=record.status.value, **_timing(record)
             )
@@ -311,7 +328,7 @@ def mk_http_interface(
             raise HTTPException(status_code=404, detail=f"Task {task_id} not found")
         try:
             try:
-                answer = _outcome(task_id, _store, wait=wait, timeout=timeout)
+                answer = _outcome(task_id, _store, _backend, wait=wait, timeout=timeout)
             except TimeoutError:
                 record = ComputationHandle(task_id, _store)._current()
                 answer = _answer(task_id, record)
@@ -492,7 +509,7 @@ def mk_flask_interface(
     @app.route("/tasks/<task_id>/status")
     def status(task_id):
         try:
-            record = _store[task_id]
+            record = _record(task_id, _store, _backend)
             return jsonify(
                 {"task_id": task_id, "status": record.status.value, **_timing(record)}
             )
@@ -507,7 +524,9 @@ def mk_flask_interface(
             return jsonify({"error": "Task not found"}), 404
 
         try:
-            return jsonify(_outcome(task_id, _store, wait=wait, timeout=timeout))
+            return jsonify(
+                _outcome(task_id, _store, _backend, wait=wait, timeout=timeout)
+            )
         except KeyError:
             return jsonify({"error": "Task not found"}), 404
         except TimeoutError:
