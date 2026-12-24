@@ -1,4 +1,4 @@
-> built 2026-12-24 08:21 UTC from 71a79fe (master) · au 0.1.26. Details: build_info.json
+> built 2026-12-24 08:43 UTC from 8aabf1b (master) · au 0.1.27. Details: build_info.json
 
 # index.html.md
 
@@ -4743,20 +4743,18 @@ require integration with the async_compute decorator.
 
 # About this build
 
-This documentation was built on **2026-12-24 08:21 UTC** from commit 71a79fe on branch master, for **au 0.1.26** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:43 UTC** from commit 8aabf1b on branch master, for **au 0.1.27** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.26) is ahead of the latest release on PyPI (0.1.25): these docs describe unreleased code.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 71a79fe7608560bfac33e62b6163744347fcc4de |
+| Commit              | 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35 |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.26                                   |
+| Tags at this commit | 0.1.27                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/au             |
 
@@ -4765,9 +4763,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/au                                                                     |
-| Run          | 51544189054                                                                   |
+| Run          | 51547885337                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 30fddb56afb39dd899321495f8426318a36a4209 (in the history of the built commit) |
+| Event commit | 1e89905a7cf30a42d5cd902796b300a79481955b (in the history of the built commit) |
 
 ## Tools
 
@@ -4792,13 +4790,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.1.25, older than the documented version (0.1.26).
+Latest release: 0.1.27, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 71a79fe7608560bfac33e62b6163744347fcc4de
+git checkout 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

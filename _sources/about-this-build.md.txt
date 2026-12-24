@@ -5,21 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-24 08:21 UTC** from commit <a href="https://github.com/i2mint/au/commit/71a79fe7608560bfac33e62b6163744347fcc4de"><code>71a79fe</code></a> on branch <code>master</code>, for **au 0.1.26** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-24 08:43 UTC** from commit <a href="https://github.com/i2mint/au/commit/8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35"><code>8aabf1b</code></a> on branch <code>master</code>, for **au 0.1.27** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.1.26) is ahead of the latest release on PyPI (0.1.25): these docs describe unreleased code.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/i2mint/au/commit/71a79fe7608560bfac33e62b6163744347fcc4de"><code>71a79fe7608560bfac33e62b6163744347fcc4de</code></a> |
+| Commit | <a href="https://github.com/i2mint/au/commit/8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35"><code>8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35</code></a> |
 | Branch | <code>master</code> |
-| Tags at this commit | <code>0.1.26</code> |
+| Tags at this commit | <code>0.1.27</code> |
 | Working tree | clean |
 | Remote | <code>https://github.com/i2mint/au</code> |
 
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>i2mint/au</code> |
-| Run | <a href="https://github.com/i2mint/au/actions/runs/51544189054">51544189054</a> |
+| Run | <a href="https://github.com/i2mint/au/actions/runs/51547885337">51547885337</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>30fddb56afb39dd899321495f8426318a36a4209</code> (in the history of the built commit) |
+| Event commit | <code>1e89905a7cf30a42d5cd902796b300a79481955b</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/au/0.1.25/">0.1.25</a>, older than the documented version (0.1.26).
+Latest release: <a href="https://pypi.org/project/au/0.1.27/">0.1.27</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 71a79fe7608560bfac33e62b6163744347fcc4de
+git checkout 8aabf1b0b6c9b2c892bb2cdeab6fdce85b669e35
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

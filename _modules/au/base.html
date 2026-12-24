@@ -1747,452 +1747,457 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="1474">
 </span><span data-line="1475">
+</span><span data-line="1476"><span class="k">def</span><span class="w"> </span><span class="nf">_value_of</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">ComputationResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="1477"><span class="w">    </span><span class="sd">"""The value of a computation that ended, or its error or cancellation raised."""</span>
+</span><span data-line="1478">    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">FAILED</span><span class="p">:</span>
+</span><span data-line="1479">        <span class="n">error</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">error</span>
+</span><span data-line="1480">        <span class="c1"># str() of a bare KeyboardInterrupt or CancelledError is empty</span>
+</span><span data-line="1481">        <span class="n">error_msg</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span> <span class="k">if</span> <span class="n">error</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="1482">        <span class="n">cause</span> <span class="o">=</span> <span class="n">error</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="1483">        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">error_msg</span> <span class="ow">or</span> <span class="s2">"Computation failed"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">cause</span>
+</span><span data-line="1484">    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">CANCELLED</span><span class="p">:</span>
+</span><span data-line="1485">        <span class="n">reason</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">terminal_reason</span> <span class="ow">or</span> <span class="s2">"Computation cancelled"</span>
+</span><span data-line="1486">        <span class="k">raise</span> <span class="n">ComputationCancelledError</span><span class="p">(</span><span class="n">reason</span><span class="p">)</span>
+</span><span data-line="1487">    <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">value</span>
+</span><span data-line="1488">
+</span><span data-line="1489">
 <div class="viewcode-block" id="ComputationHandle">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ComputationHandle">[docs]</a>
-</span><span data-line="1476"><span class="nd">@dataclass</span>
-</span><span data-line="1477"><span class="k">class</span><span class="w"> </span><span class="nc">ComputationHandle</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
-</span><span data-line="1478"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="1479"><span class="sd">    Handle to check status and retrieve results of async computation.</span>
-</span><span data-line="1480">
-</span><span data-line="1481"><span class="sd">    &gt;&gt;&gt; handle = ComputationHandle("test-key", FileSystemStore("/tmp"))</span>
-</span><span data-line="1482"><span class="sd">    &gt;&gt;&gt; handle.is_ready()</span>
-</span><span data-line="1483"><span class="sd">    False</span>
-</span><span data-line="1484"><span class="sd">    """</span>
-</span><span data-line="1485">
-</span><span data-line="1486">    <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="1487">    <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span>
-</span><span data-line="1488">    <span class="n">backend</span><span class="p">:</span> <span class="n">ComputationBackend</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Add this</span>
-</span><span data-line="1489">
-</span><span data-line="1490">    <span class="k">def</span><span class="w"> </span><span class="nf">_current</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationResult</span><span class="p">:</span>
-</span><span data-line="1491"><span class="w">        </span><span class="sd">"""The stored result; PENDING while the worker has written nothing yet</span>
-</span><span data-line="1492"><span class="sd">        (a store such as InMemoryStore raises KeyError for an unwritten key).</span>
-</span><span data-line="1493">
-</span><span data-line="1494"><span class="sd">        Like FileSystemStore's reads, a key that will never be written (a typo)</span>
-</span><span data-line="1495"><span class="sd">        reads PENDING too: ``get_result`` then waits for its timeout.</span>
-</span><span data-line="1496"><span class="sd">        """</span>
-</span><span data-line="1497">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1498">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span>
-</span><span data-line="1499">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
-</span><span data-line="1500">            <span class="k">return</span> <span class="n">ComputationResult</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">PENDING</span><span class="p">)</span>
-</span><span data-line="1501">
+</span><span data-line="1490"><span class="nd">@dataclass</span>
+</span><span data-line="1491"><span class="k">class</span><span class="w"> </span><span class="nc">ComputationHandle</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
+</span><span data-line="1492"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="1493"><span class="sd">    Handle to check status and retrieve results of async computation.</span>
+</span><span data-line="1494">
+</span><span data-line="1495"><span class="sd">    &gt;&gt;&gt; handle = ComputationHandle("test-key", FileSystemStore("/tmp"))</span>
+</span><span data-line="1496"><span class="sd">    &gt;&gt;&gt; handle.is_ready()</span>
+</span><span data-line="1497"><span class="sd">    False</span>
+</span><span data-line="1498"><span class="sd">    """</span>
+</span><span data-line="1499">
+</span><span data-line="1500">    <span class="n">key</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="1501">    <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span>
+</span><span data-line="1502">    <span class="n">backend</span><span class="p">:</span> <span class="n">ComputationBackend</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># Add this</span>
+</span><span data-line="1503">
+</span><span data-line="1504">    <span class="k">def</span><span class="w"> </span><span class="nf">_current</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationResult</span><span class="p">:</span>
+</span><span data-line="1505"><span class="w">        </span><span class="sd">"""The stored result; PENDING while the worker has written nothing yet</span>
+</span><span data-line="1506"><span class="sd">        (a store such as InMemoryStore raises KeyError for an unwritten key).</span>
+</span><span data-line="1507">
+</span><span data-line="1508"><span class="sd">        Like FileSystemStore's reads, a key that will never be written (a typo)</span>
+</span><span data-line="1509"><span class="sd">        reads PENDING too: ``get_result`` then waits for its timeout.</span>
+</span><span data-line="1510"><span class="sd">        """</span>
+</span><span data-line="1511">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1512">            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span>
+</span><span data-line="1513">        <span class="k">except</span> <span class="ne">KeyError</span><span class="p">:</span>
+</span><span data-line="1514">            <span class="k">return</span> <span class="n">ComputationResult</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">PENDING</span><span class="p">)</span>
+</span><span data-line="1515">
 <div class="viewcode-block" id="ComputationHandle.is_ready">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ComputationHandle.is_ready">[docs]</a>
-</span><span data-line="1502">    <span class="k">def</span><span class="w"> </span><span class="nf">is_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="1503"><span class="w">        </span><span class="sd">"""Check if the computation is complete."""</span>
-</span><span data-line="1504">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">()</span><span class="o">.</span><span class="n">is_ready</span></div>
+</span><span data-line="1516">    <span class="k">def</span><span class="w"> </span><span class="nf">is_ready</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="1517"><span class="w">        </span><span class="sd">"""Check if the computation is complete."""</span>
+</span><span data-line="1518">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">()</span><span class="o">.</span><span class="n">is_ready</span></div>
 
-</span><span data-line="1505">
+</span><span data-line="1519">
 <div class="viewcode-block" id="ComputationHandle.get_status">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ComputationHandle.get_status">[docs]</a>
-</span><span data-line="1506">    <span class="k">def</span><span class="w"> </span><span class="nf">get_status</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationStatus</span><span class="p">:</span>
-</span><span data-line="1507"><span class="w">        </span><span class="sd">"""Get the current status of the computation."""</span>
-</span><span data-line="1508">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">()</span><span class="o">.</span><span class="n">status</span></div>
+</span><span data-line="1520">    <span class="k">def</span><span class="w"> </span><span class="nf">get_status</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationStatus</span><span class="p">:</span>
+</span><span data-line="1521"><span class="w">        </span><span class="sd">"""Get the current status of the computation."""</span>
+</span><span data-line="1522">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">()</span><span class="o">.</span><span class="n">status</span></div>
 
-</span><span data-line="1509">
+</span><span data-line="1523">
 <div class="viewcode-block" id="ComputationHandle.get_result">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ComputationHandle.get_result">[docs]</a>
-</span><span data-line="1510">    <span class="k">def</span><span class="w"> </span><span class="nf">get_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span>
-</span><span data-line="1511"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="1512"><span class="sd">        Get the computation result, optionally waiting for completion.</span>
-</span><span data-line="1513">
-</span><span data-line="1514"><span class="sd">        Args:</span>
-</span><span data-line="1515"><span class="sd">            timeout: Maximum seconds to wait. None means no waiting.</span>
-</span><span data-line="1516">
-</span><span data-line="1517"><span class="sd">        Raises:</span>
-</span><span data-line="1518"><span class="sd">            TimeoutError: If timeout expires before completion.</span>
-</span><span data-line="1519"><span class="sd">            Exception: If the computation failed.</span>
-</span><span data-line="1520"><span class="sd">        """</span>
-</span><span data-line="1521">
-</span><span data-line="1522">        <span class="k">def</span><span class="w"> </span><span class="nf">_poll_interval</span><span class="p">(</span><span class="n">elapsed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
-</span><span data-line="1523"><span class="w">            </span><span class="sd">"""Adaptive polling interval that increases with time."""</span>
-</span><span data-line="1524">            <span class="k">if</span> <span class="n">elapsed</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="1525">                <span class="k">return</span> <span class="mf">0.01</span>
-</span><span data-line="1526">            <span class="k">elif</span> <span class="n">elapsed</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
-</span><span data-line="1527">                <span class="k">return</span> <span class="mf">0.1</span>
-</span><span data-line="1528">            <span class="k">else</span><span class="p">:</span>
-</span><span data-line="1529">                <span class="k">return</span> <span class="mf">0.5</span>
+</span><span data-line="1524">    <span class="k">def</span><span class="w"> </span><span class="nf">get_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">T</span><span class="p">:</span>
+</span><span data-line="1525"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="1526"><span class="sd">        Get the computation result, optionally waiting for completion.</span>
+</span><span data-line="1527">
+</span><span data-line="1528"><span class="sd">        Args:</span>
+</span><span data-line="1529"><span class="sd">            timeout: Maximum seconds to wait. None means no waiting.</span>
 </span><span data-line="1530">
-</span><span data-line="1531">        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
-</span><span data-line="1532">
-</span><span data-line="1533">        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="1534">            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">()</span>
+</span><span data-line="1531"><span class="sd">        Raises:</span>
+</span><span data-line="1532"><span class="sd">            TimeoutError: If timeout expires before completion.</span>
+</span><span data-line="1533"><span class="sd">            Exception: If the computation failed.</span>
+</span><span data-line="1534"><span class="sd">        """</span>
 </span><span data-line="1535">
-</span><span data-line="1536">            <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">COMPLETED</span><span class="p">:</span>
-</span><span data-line="1537">                <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">value</span>
-</span><span data-line="1538">            <span class="k">elif</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">FAILED</span><span class="p">:</span>
-</span><span data-line="1539">                <span class="n">error</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">error</span>
-</span><span data-line="1540">                <span class="c1"># str() of a bare KeyboardInterrupt or CancelledError is empty</span>
-</span><span data-line="1541">                <span class="n">error_msg</span> <span class="o">=</span> <span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span> <span class="k">if</span> <span class="n">error</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span data-line="1542">                <span class="n">cause</span> <span class="o">=</span> <span class="n">error</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="ne">BaseException</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span data-line="1543">                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">error_msg</span> <span class="ow">or</span> <span class="s2">"Computation failed"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">cause</span>
-</span><span data-line="1544">            <span class="k">elif</span> <span class="n">result</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">CANCELLED</span><span class="p">:</span>
-</span><span data-line="1545">                <span class="n">reason</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">terminal_reason</span> <span class="ow">or</span> <span class="s2">"Computation cancelled"</span>
-</span><span data-line="1546">                <span class="k">raise</span> <span class="n">ComputationCancelledError</span><span class="p">(</span><span class="n">reason</span><span class="p">)</span>
-</span><span data-line="1547">
-</span><span data-line="1548">            <span class="k">if</span> <span class="n">timeout</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1549">                <span class="k">break</span>
-</span><span data-line="1550">
-</span><span data-line="1551">            <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
-</span><span data-line="1552">            <span class="k">if</span> <span class="n">elapsed</span> <span class="o">&gt;</span> <span class="n">timeout</span><span class="p">:</span>
-</span><span data-line="1553">                <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Computation not ready after </span><span class="si">{</span><span class="n">timeout</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
-</span><span data-line="1554">
-</span><span data-line="1555">            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">_poll_interval</span><span class="p">(</span><span class="n">elapsed</span><span class="p">))</span>
-</span><span data-line="1556">
-</span><span data-line="1557">        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Result not ready and no timeout specified"</span><span class="p">)</span></div>
+</span><span data-line="1536">        <span class="k">def</span><span class="w"> </span><span class="nf">_poll_interval</span><span class="p">(</span><span class="n">elapsed</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+</span><span data-line="1537"><span class="w">            </span><span class="sd">"""Adaptive polling interval that increases with time."""</span>
+</span><span data-line="1538">            <span class="k">if</span> <span class="n">elapsed</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="1539">                <span class="k">return</span> <span class="mf">0.01</span>
+</span><span data-line="1540">            <span class="k">elif</span> <span class="n">elapsed</span> <span class="o">&lt;</span> <span class="mi">10</span><span class="p">:</span>
+</span><span data-line="1541">                <span class="k">return</span> <span class="mf">0.1</span>
+</span><span data-line="1542">            <span class="k">else</span><span class="p">:</span>
+</span><span data-line="1543">                <span class="k">return</span> <span class="mf">0.5</span>
+</span><span data-line="1544">
+</span><span data-line="1545">        <span class="n">start_time</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+</span><span data-line="1546">
+</span><span data-line="1547">        <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="1548">            <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_current</span><span class="p">()</span>
+</span><span data-line="1549">
+</span><span data-line="1550">            <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">is_ready</span><span class="p">:</span>
+</span><span data-line="1551">                <span class="k">return</span> <span class="n">_value_of</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="1552">
+</span><span data-line="1553">            <span class="k">if</span> <span class="n">timeout</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1554">                <span class="k">break</span>
+</span><span data-line="1555">
+</span><span data-line="1556">            <span class="n">elapsed</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span> <span class="o">-</span> <span class="n">start_time</span>
+</span><span data-line="1557">            <span class="k">if</span> <span class="n">elapsed</span> <span class="o">&gt;</span> <span class="n">timeout</span><span class="p">:</span>
+</span><span data-line="1558">                <span class="k">raise</span> <span class="ne">TimeoutError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Computation not ready after </span><span class="si">{</span><span class="n">timeout</span><span class="si">}</span><span class="s2">s"</span><span class="p">)</span>
+</span><span data-line="1559">
+</span><span data-line="1560">            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">_poll_interval</span><span class="p">(</span><span class="n">elapsed</span><span class="p">))</span>
+</span><span data-line="1561">
+</span><span data-line="1562">        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"Result not ready and no timeout specified"</span><span class="p">)</span></div>
 
-</span><span data-line="1558">
+</span><span data-line="1563">
 <div class="viewcode-block" id="ComputationHandle.cancel">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ComputationHandle.cancel">[docs]</a>
-</span><span data-line="1559">    <span class="k">def</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Computation cancelled"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="1560"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="1561"><span class="sd">        Attempt to cancel the computation.</span>
-</span><span data-line="1562">
-</span><span data-line="1563"><span class="sd">        A computation nothing has written yet (the worker has not started) is</span>
-</span><span data-line="1564"><span class="sd">        cancelled too: the worker will find CANCELLED and not run it over.</span>
-</span><span data-line="1565">
-</span><span data-line="1566"><span class="sd">        Writes a first-class :attr:`ComputationStatus.CANCELLED` result (not a</span>
-</span><span data-line="1567"><span class="sd">        ``FAILED`` one), so callers can tell a deliberate cancellation apart from</span>
-</span><span data-line="1568"><span class="sd">        a genuine failure via :meth:`get_status` without inspecting error text.</span>
-</span><span data-line="1569">
-</span><span data-line="1570"><span class="sd">        Args:</span>
-</span><span data-line="1571"><span class="sd">            reason: Human-readable reason stored on the result's</span>
-</span><span data-line="1572"><span class="sd">                ``terminal_reason`` (surfaced by</span>
-</span><span data-line="1573"><span class="sd">                :class:`ComputationCancelledError` from :meth:`get_result`).</span>
+</span><span data-line="1564">    <span class="k">def</span><span class="w"> </span><span class="nf">cancel</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">reason</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"Computation cancelled"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="1565"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="1566"><span class="sd">        Attempt to cancel the computation.</span>
+</span><span data-line="1567">
+</span><span data-line="1568"><span class="sd">        A computation nothing has written yet (the worker has not started) is</span>
+</span><span data-line="1569"><span class="sd">        cancelled too: the worker will find CANCELLED and not run it over.</span>
+</span><span data-line="1570">
+</span><span data-line="1571"><span class="sd">        Writes a first-class :attr:`ComputationStatus.CANCELLED` result (not a</span>
+</span><span data-line="1572"><span class="sd">        ``FAILED`` one), so callers can tell a deliberate cancellation apart from</span>
+</span><span data-line="1573"><span class="sd">        a genuine failure via :meth:`get_status` without inspecting error text.</span>
 </span><span data-line="1574">
-</span><span data-line="1575"><span class="sd">        Returns:</span>
-</span><span data-line="1576"><span class="sd">            True if cancelled, False if already in a terminal state.</span>
-</span><span data-line="1577">
-</span><span data-line="1578"><span class="sd">        Note:</span>
-</span><span data-line="1579"><span class="sd">            A thread, or a pool task that is already running, cannot be</span>
-</span><span data-line="1580"><span class="sd">            stopped; the au workers keep CANCELLED final anyway by not writing</span>
-</span><span data-line="1581"><span class="sd">            their outcome over it. ``after_compute`` then receives the CANCELLED</span>
-</span><span data-line="1582"><span class="sd">            result. Each of those writes is a compare-and-set</span>
-</span><span data-line="1583"><span class="sd">            (:meth:`ComputationStore.write_unless`), as is this one: across</span>
-</span><span data-line="1584"><span class="sd">            processes that holds only for a store whose compare-and-set spans</span>
-</span><span data-line="1585"><span class="sd">            them (``FileSystemStore`` where the filesystem has record locks).</span>
-</span><span data-line="1586"><span class="sd">        """</span>
-</span><span data-line="1587">        <span class="n">cancelled</span> <span class="o">=</span> <span class="n">ComputationResult</span><span class="p">(</span>
-</span><span data-line="1588">            <span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">CANCELLED</span><span class="p">,</span> <span class="n">terminal_reason</span><span class="o">=</span><span class="n">reason</span>
-</span><span data-line="1589">        <span class="p">)</span>
-</span><span data-line="1590">        <span class="n">wrote</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_write_unless</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="n">cancelled</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">_FINISHED</span><span class="p">)</span>
-</span><span data-line="1591">        <span class="k">if</span> <span class="ow">not</span> <span class="n">wrote</span><span class="p">:</span>
-</span><span data-line="1592">            <span class="k">return</span> <span class="kc">False</span>
-</span><span data-line="1593">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">:</span>
-</span><span data-line="1594">            <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">terminate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
-</span><span data-line="1595">            <span class="c1"># Only where the compare-and-set does not span processes: a worker</span>
-</span><span data-line="1596">            <span class="c1"># process may then have written over the CANCELLED, and once a</span>
-</span><span data-line="1597">            <span class="c1"># terminate that waits for it (ProcessBackend) returns, nothing of</span>
-</span><span data-line="1598">            <span class="c1"># it writes again. Elsewhere this write could only clobber a job</span>
-</span><span data-line="1599">            <span class="c1"># resubmitted under the key meanwhile (i2mint/au#30).</span>
-</span><span data-line="1600">            <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">,</span> <span class="s2">"compare_and_set_spans_writers"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
-</span><span data-line="1601">                <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">cancelled</span>
-</span><span data-line="1602">        <span class="k">return</span> <span class="kc">True</span></div>
-
-</span><span data-line="1603">
-</span><span data-line="1604">    <span class="nd">@property</span>
-</span><span data-line="1605">    <span class="k">def</span><span class="w"> </span><span class="nf">metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="1606"><span class="w">        </span><span class="sd">"""Get computation metadata."""</span>
-</span><span data-line="1607">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">metadata</span></div>
+</span><span data-line="1575"><span class="sd">        Args:</span>
+</span><span data-line="1576"><span class="sd">            reason: Human-readable reason stored on the result's</span>
+</span><span data-line="1577"><span class="sd">                ``terminal_reason`` (surfaced by</span>
+</span><span data-line="1578"><span class="sd">                :class:`ComputationCancelledError` from :meth:`get_result`).</span>
+</span><span data-line="1579">
+</span><span data-line="1580"><span class="sd">        Returns:</span>
+</span><span data-line="1581"><span class="sd">            True if cancelled, False if already in a terminal state.</span>
+</span><span data-line="1582">
+</span><span data-line="1583"><span class="sd">        Note:</span>
+</span><span data-line="1584"><span class="sd">            A thread, or a pool task that is already running, cannot be</span>
+</span><span data-line="1585"><span class="sd">            stopped; the au workers keep CANCELLED final anyway by not writing</span>
+</span><span data-line="1586"><span class="sd">            their outcome over it. ``after_compute`` then receives the CANCELLED</span>
+</span><span data-line="1587"><span class="sd">            result. Each of those writes is a compare-and-set</span>
+</span><span data-line="1588"><span class="sd">            (:meth:`ComputationStore.write_unless`), as is this one: across</span>
+</span><span data-line="1589"><span class="sd">            processes that holds only for a store whose compare-and-set spans</span>
+</span><span data-line="1590"><span class="sd">            them (``FileSystemStore`` where the filesystem has record locks).</span>
+</span><span data-line="1591"><span class="sd">        """</span>
+</span><span data-line="1592">        <span class="n">cancelled</span> <span class="o">=</span> <span class="n">ComputationResult</span><span class="p">(</span>
+</span><span data-line="1593">            <span class="kc">None</span><span class="p">,</span> <span class="n">ComputationStatus</span><span class="o">.</span><span class="n">CANCELLED</span><span class="p">,</span> <span class="n">terminal_reason</span><span class="o">=</span><span class="n">reason</span>
+</span><span data-line="1594">        <span class="p">)</span>
+</span><span data-line="1595">        <span class="n">wrote</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">_write_unless</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">,</span> <span class="n">cancelled</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">_FINISHED</span><span class="p">)</span>
+</span><span data-line="1596">        <span class="k">if</span> <span class="ow">not</span> <span class="n">wrote</span><span class="p">:</span>
+</span><span data-line="1597">            <span class="k">return</span> <span class="kc">False</span>
+</span><span data-line="1598">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="p">:</span>
+</span><span data-line="1599">            <span class="bp">self</span><span class="o">.</span><span class="n">backend</span><span class="o">.</span><span class="n">terminate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">)</span>
+</span><span data-line="1600">            <span class="c1"># Only where the compare-and-set does not span processes: a worker</span>
+</span><span data-line="1601">            <span class="c1"># process may then have written over the CANCELLED, and once a</span>
+</span><span data-line="1602">            <span class="c1"># terminate that waits for it (ProcessBackend) returns, nothing of</span>
+</span><span data-line="1603">            <span class="c1"># it writes again. Elsewhere this write could only clobber a job</span>
+</span><span data-line="1604">            <span class="c1"># resubmitted under the key meanwhile (i2mint/au#30).</span>
+</span><span data-line="1605">            <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">,</span> <span class="s2">"compare_and_set_spans_writers"</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+</span><span data-line="1606">                <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">cancelled</span>
+</span><span data-line="1607">        <span class="k">return</span> <span class="kc">True</span></div>
 
 </span><span data-line="1608">
-</span><span data-line="1609">
-</span><span data-line="1610"><span class="n">BackendFactory</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[</span>
-</span><span data-line="1611">    <span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="s2">"ComputationStore"</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="s2">"Middleware"</span><span class="p">]],</span> <span class="s2">"ComputationBackend"</span>
-</span><span data-line="1612"><span class="p">]</span>
-</span><span data-line="1613"><span class="sd">"""``(store, middleware) -&gt; backend``: how a surface given no backend builds one."""</span>
+</span><span data-line="1609">    <span class="nd">@property</span>
+</span><span data-line="1610">    <span class="k">def</span><span class="w"> </span><span class="nf">metadata</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="1611"><span class="w">        </span><span class="sd">"""Get computation metadata."""</span>
+</span><span data-line="1612">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">store</span><span class="p">[</span><span class="bp">self</span><span class="o">.</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">metadata</span></div>
+
+</span><span data-line="1613">
 </span><span data-line="1614">
-</span><span data-line="1615"><span class="n">_backend_factory</span><span class="p">:</span> <span class="n">BackendFactory</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="1616"><span class="sd">"""A test seam: when set, :func:`async_compute` (per call) and the simple API</span>
-</span><span data-line="1617"><span class="sd">(``au.submit_task``, ...; per call, uncached) build their backend with it, in</span>
-</span><span data-line="1618"><span class="sd">place of their own default, passing the middleware they were given and, from</span>
-</span><span data-line="1619"><span class="sd">``async_compute``, its store. One seam for both (i2mint/au#24):</span>
-</span><span data-line="1620"><span class="sd">:func:`au.testing.mock_async` sets it. Workflows and HTTP apps resolve their</span>
-</span><span data-line="1621"><span class="sd">backend when built, so only those built while it is set use it. As the simple</span>
-</span><span data-line="1622"><span class="sd">API rebuilds per call (a cancel gets another instance), what it builds must</span>
-</span><span data-line="1623"><span class="sd">hold no per-task state."""</span>
-</span><span data-line="1624">
-</span><span data-line="1625">
+</span><span data-line="1615"><span class="n">BackendFactory</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[</span>
+</span><span data-line="1616">    <span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="s2">"ComputationStore"</span><span class="p">],</span> <span class="nb">list</span><span class="p">[</span><span class="s2">"Middleware"</span><span class="p">]],</span> <span class="s2">"ComputationBackend"</span>
+</span><span data-line="1617"><span class="p">]</span>
+</span><span data-line="1618"><span class="sd">"""``(store, middleware) -&gt; backend``: how a surface given no backend builds one."""</span>
+</span><span data-line="1619">
+</span><span data-line="1620"><span class="n">_backend_factory</span><span class="p">:</span> <span class="n">BackendFactory</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="1621"><span class="sd">"""A test seam: when set, :func:`async_compute` (per call) and the simple API</span>
+</span><span data-line="1622"><span class="sd">(``au.submit_task``, ...; per call, uncached) build their backend with it, in</span>
+</span><span data-line="1623"><span class="sd">place of their own default, passing the middleware they were given and, from</span>
+</span><span data-line="1624"><span class="sd">``async_compute``, its store. One seam for both (i2mint/au#24):</span>
+</span><span data-line="1625"><span class="sd">:func:`au.testing.mock_async` sets it. Workflows and HTTP apps resolve their</span>
+</span><span data-line="1626"><span class="sd">backend when built, so only those built while it is set use it. As the simple</span>
+</span><span data-line="1627"><span class="sd">API rebuilds per call (a cancel gets another instance), what it builds must</span>
+</span><span data-line="1628"><span class="sd">hold no per-task state."""</span>
+</span><span data-line="1629">
+</span><span data-line="1630">
 <div class="viewcode-block" id="async_compute">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.async_compute">[docs]</a>
-</span><span data-line="1626"><span class="k">def</span><span class="w"> </span><span class="nf">async_compute</span><span class="p">(</span>
-</span><span data-line="1627">    <span class="n">backend</span><span class="p">:</span> <span class="n">ComputationBackend</span> <span class="o">|</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1628">    <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1629">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="1630">    <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"/tmp/computations"</span><span class="p">,</span>
-</span><span data-line="1631">    <span class="n">ttl_seconds</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">3600</span><span class="p">,</span>
-</span><span data-line="1632">    <span class="n">serialization</span><span class="p">:</span> <span class="n">SerializationFormat</span> <span class="o">=</span> <span class="n">SerializationFormat</span><span class="o">.</span><span class="n">JSON</span><span class="p">,</span>
-</span><span data-line="1633">    <span class="n">middleware</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1634"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
-</span><span data-line="1635"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="1636"><span class="sd">    Decorator to make functions asynchronous with status tracking.</span>
-</span><span data-line="1637">
-</span><span data-line="1638"><span class="sd">    It does not read the au settings (``AU_RETRY_*`` and the like): those</span>
-</span><span data-line="1639"><span class="sd">    configure the simple API (:func:`au.submit_task`).</span>
-</span><span data-line="1640">
-</span><span data-line="1641"><span class="sd">    Args:</span>
-</span><span data-line="1642"><span class="sd">        backend: Backend to execute computations (default: a ProcessBackend,</span>
-</span><span data-line="1643"><span class="sd">            or what ``_backend_factory`` builds when one is set).</span>
-</span><span data-line="1644"><span class="sd">            ``@async_compute`` may also be used bare, without parentheses.</span>
-</span><span data-line="1645"><span class="sd">        store: Store for results (default: FileSystemStore)</span>
-</span><span data-line="1646"><span class="sd">        base_path: Path for FileSystemStore if no store provided</span>
-</span><span data-line="1647"><span class="sd">        ttl_seconds: Time-to-live for results (default: 1 hour)</span>
-</span><span data-line="1648"><span class="sd">        serialization: Format for storing results</span>
-</span><span data-line="1649"><span class="sd">        middleware: List of middleware components</span>
-</span><span data-line="1650">
-</span><span data-line="1651"><span class="sd">    The default backend runs each call with a copy of its middleware, in a</span>
-</span><span data-line="1652"><span class="sd">    child process: a plain :class:`MetricsMiddleware` counts there, not in the</span>
-</span><span data-line="1653"><span class="sd">    instance you hold. Use :class:`SharedMetricsMiddleware` to count across</span>
-</span><span data-line="1654"><span class="sd">    processes.</span>
+</span><span data-line="1631"><span class="k">def</span><span class="w"> </span><span class="nf">async_compute</span><span class="p">(</span>
+</span><span data-line="1632">    <span class="n">backend</span><span class="p">:</span> <span class="n">ComputationBackend</span> <span class="o">|</span> <span class="n">Callable</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1633">    <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1634">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="1635">    <span class="n">base_path</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"/tmp/computations"</span><span class="p">,</span>
+</span><span data-line="1636">    <span class="n">ttl_seconds</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">3600</span><span class="p">,</span>
+</span><span data-line="1637">    <span class="n">serialization</span><span class="p">:</span> <span class="n">SerializationFormat</span> <span class="o">=</span> <span class="n">SerializationFormat</span><span class="o">.</span><span class="n">JSON</span><span class="p">,</span>
+</span><span data-line="1638">    <span class="n">middleware</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1639"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">:</span>
+</span><span data-line="1640"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="1641"><span class="sd">    Decorator to make functions asynchronous with status tracking.</span>
+</span><span data-line="1642">
+</span><span data-line="1643"><span class="sd">    It does not read the au settings (``AU_RETRY_*`` and the like): those</span>
+</span><span data-line="1644"><span class="sd">    configure the simple API (:func:`au.submit_task`).</span>
+</span><span data-line="1645">
+</span><span data-line="1646"><span class="sd">    Args:</span>
+</span><span data-line="1647"><span class="sd">        backend: Backend to execute computations (default: a ProcessBackend,</span>
+</span><span data-line="1648"><span class="sd">            or what ``_backend_factory`` builds when one is set).</span>
+</span><span data-line="1649"><span class="sd">            ``@async_compute`` may also be used bare, without parentheses.</span>
+</span><span data-line="1650"><span class="sd">        store: Store for results (default: FileSystemStore)</span>
+</span><span data-line="1651"><span class="sd">        base_path: Path for FileSystemStore if no store provided</span>
+</span><span data-line="1652"><span class="sd">        ttl_seconds: Time-to-live for results (default: 1 hour)</span>
+</span><span data-line="1653"><span class="sd">        serialization: Format for storing results</span>
+</span><span data-line="1654"><span class="sd">        middleware: List of middleware components</span>
 </span><span data-line="1655">
-</span><span data-line="1656"><span class="sd">    Example:</span>
-</span><span data-line="1657"><span class="sd">        &gt;&gt;&gt; metrics = SharedMetricsMiddleware()</span>
-</span><span data-line="1658"><span class="sd">        &gt;&gt;&gt; @async_compute(</span>
-</span><span data-line="1659"><span class="sd">        ...     ttl_seconds=7200,</span>
-</span><span data-line="1660"><span class="sd">        ...     middleware=[LoggingMiddleware(), metrics]</span>
-</span><span data-line="1661"><span class="sd">        ... )</span>
-</span><span data-line="1662"><span class="sd">        ... def slow_computation(x: int) -&gt; int:</span>
-</span><span data-line="1663"><span class="sd">        ...     return x * x</span>
-</span><span data-line="1664"><span class="sd">        &gt;&gt;&gt; handle = slow_computation(5)  # Returns immediately</span>
-</span><span data-line="1665"><span class="sd">        &gt;&gt;&gt; result = handle.get_result(timeout=10)</span>
-</span><span data-line="1666"><span class="sd">    """</span>
-</span><span data-line="1667">    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="s2">"launch"</span><span class="p">):</span>
-</span><span data-line="1668">        <span class="n">decorate</span> <span class="o">=</span> <span class="n">async_compute</span><span class="p">(</span>
-</span><span data-line="1669">            <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span>
-</span><span data-line="1670">            <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">,</span>
-</span><span data-line="1671">            <span class="n">ttl_seconds</span><span class="o">=</span><span class="n">ttl_seconds</span><span class="p">,</span>
-</span><span data-line="1672">            <span class="n">serialization</span><span class="o">=</span><span class="n">serialization</span><span class="p">,</span>
-</span><span data-line="1673">            <span class="n">middleware</span><span class="o">=</span><span class="n">middleware</span><span class="p">,</span>
-</span><span data-line="1674">        <span class="p">)</span>
-</span><span data-line="1675">        <span class="k">return</span> <span class="n">decorate</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span>  <span class="c1"># used bare: @async_compute</span>
-</span><span data-line="1676">
-</span><span data-line="1677">    <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1678">        <span class="n">store</span> <span class="o">=</span> <span class="n">FileSystemStore</span><span class="p">(</span>
-</span><span data-line="1679">            <span class="n">base_path</span><span class="p">,</span>
-</span><span data-line="1680">            <span class="n">ttl_seconds</span><span class="o">=</span><span class="n">ttl_seconds</span><span class="p">,</span>
-</span><span data-line="1681">            <span class="n">serialization</span><span class="o">=</span><span class="n">serialization</span><span class="p">,</span>  <span class="c1"># This was missing - use the passed serialization</span>
-</span><span data-line="1682">        <span class="p">)</span>
-</span><span data-line="1683">
-</span><span data-line="1684">    <span class="n">backend_given</span> <span class="o">=</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span data-line="1685">    <span class="k">if</span> <span class="ow">not</span> <span class="n">backend_given</span><span class="p">:</span>
-</span><span data-line="1686">        <span class="n">backend</span> <span class="o">=</span> <span class="n">ProcessBackend</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">middleware</span><span class="o">=</span><span class="n">middleware</span><span class="p">)</span>
-</span><span data-line="1687">
-</span><span data-line="1688">    <span class="k">def</span><span class="w"> </span><span class="nf">_active_backend</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ComputationBackend</span><span class="p">:</span>
-</span><span data-line="1689"><span class="w">        </span><span class="sd">"""Looked up per call, so that a factory set later</span>
-</span><span data-line="1690"><span class="sd">        (:func:`au.testing.mock_async`) also reaches functions decorated</span>
-</span><span data-line="1691"><span class="sd">        before, at import time."""</span>
-</span><span data-line="1692">        <span class="k">if</span> <span class="n">backend_given</span> <span class="ow">or</span> <span class="n">_backend_factory</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1693">            <span class="k">return</span> <span class="n">backend</span>
-</span><span data-line="1694">        <span class="n">built</span> <span class="o">=</span> <span class="n">_backend_factory</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">middleware</span> <span class="ow">or</span> <span class="p">[]))</span>
-</span><span data-line="1695">        <span class="n">runs</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">built</span><span class="p">,</span> <span class="s2">"middleware"</span><span class="p">,</span> <span class="p">())</span>
-</span><span data-line="1696">        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">mw</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">runs</span> <span class="k">for</span> <span class="n">mw</span> <span class="ow">in</span> <span class="n">middleware</span> <span class="ow">or</span> <span class="p">[]):</span>
-</span><span data-line="1697">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>  <span class="c1"># once per call site, not once per call</span>
-</span><span data-line="1698">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">built</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> replaces the default backend: "</span>
-</span><span data-line="1699">                <span class="s2">"the middleware given to async_compute does not run"</span><span class="p">,</span>
-</span><span data-line="1700">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-</span><span data-line="1701">            <span class="p">)</span>
-</span><span data-line="1702">        <span class="k">return</span> <span class="n">built</span>
-</span><span data-line="1703">
-</span><span data-line="1704">    <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">T</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">ComputationHandle</span><span class="p">[</span><span class="n">T</span><span class="p">]]:</span>
-</span><span data-line="1705">        <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
-</span><span data-line="1706">        <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationHandle</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
-</span><span data-line="1707">            <span class="n">key</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">create_key</span><span class="p">()</span>
-</span><span data-line="1708">            <span class="n">active</span> <span class="o">=</span> <span class="n">_active_backend</span><span class="p">()</span>
-</span><span data-line="1709">            <span class="n">active</span><span class="o">.</span><span class="n">launch</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
-</span><span data-line="1710">            <span class="k">return</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">active</span><span class="p">)</span>
-</span><span data-line="1711">
-</span><span data-line="1712">        <span class="c1"># Attach utility methods</span>
-</span><span data-line="1713">        <span class="n">wrapper</span><span class="o">.</span><span class="n">cleanup_expired</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">store</span><span class="o">.</span><span class="n">cleanup_expired</span><span class="p">()</span>
-</span><span data-line="1714">        <span class="n">wrapper</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="n">store</span>
-</span><span data-line="1715">        <span class="n">wrapper</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>  <span class="c1"># as decorated; a call may use _backend_factory</span>
+</span><span data-line="1656"><span class="sd">    The default backend runs each call with a copy of its middleware, in a</span>
+</span><span data-line="1657"><span class="sd">    child process: a plain :class:`MetricsMiddleware` counts there, not in the</span>
+</span><span data-line="1658"><span class="sd">    instance you hold. Use :class:`SharedMetricsMiddleware` to count across</span>
+</span><span data-line="1659"><span class="sd">    processes.</span>
+</span><span data-line="1660">
+</span><span data-line="1661"><span class="sd">    Example:</span>
+</span><span data-line="1662"><span class="sd">        &gt;&gt;&gt; metrics = SharedMetricsMiddleware()</span>
+</span><span data-line="1663"><span class="sd">        &gt;&gt;&gt; @async_compute(</span>
+</span><span data-line="1664"><span class="sd">        ...     ttl_seconds=7200,</span>
+</span><span data-line="1665"><span class="sd">        ...     middleware=[LoggingMiddleware(), metrics]</span>
+</span><span data-line="1666"><span class="sd">        ... )</span>
+</span><span data-line="1667"><span class="sd">        ... def slow_computation(x: int) -&gt; int:</span>
+</span><span data-line="1668"><span class="sd">        ...     return x * x</span>
+</span><span data-line="1669"><span class="sd">        &gt;&gt;&gt; handle = slow_computation(5)  # Returns immediately</span>
+</span><span data-line="1670"><span class="sd">        &gt;&gt;&gt; result = handle.get_result(timeout=10)</span>
+</span><span data-line="1671"><span class="sd">    """</span>
+</span><span data-line="1672">    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">backend</span><span class="p">,</span> <span class="s2">"launch"</span><span class="p">):</span>
+</span><span data-line="1673">        <span class="n">decorate</span> <span class="o">=</span> <span class="n">async_compute</span><span class="p">(</span>
+</span><span data-line="1674">            <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span>
+</span><span data-line="1675">            <span class="n">base_path</span><span class="o">=</span><span class="n">base_path</span><span class="p">,</span>
+</span><span data-line="1676">            <span class="n">ttl_seconds</span><span class="o">=</span><span class="n">ttl_seconds</span><span class="p">,</span>
+</span><span data-line="1677">            <span class="n">serialization</span><span class="o">=</span><span class="n">serialization</span><span class="p">,</span>
+</span><span data-line="1678">            <span class="n">middleware</span><span class="o">=</span><span class="n">middleware</span><span class="p">,</span>
+</span><span data-line="1679">        <span class="p">)</span>
+</span><span data-line="1680">        <span class="k">return</span> <span class="n">decorate</span><span class="p">(</span><span class="n">backend</span><span class="p">)</span>  <span class="c1"># used bare: @async_compute</span>
+</span><span data-line="1681">
+</span><span data-line="1682">    <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1683">        <span class="n">store</span> <span class="o">=</span> <span class="n">FileSystemStore</span><span class="p">(</span>
+</span><span data-line="1684">            <span class="n">base_path</span><span class="p">,</span>
+</span><span data-line="1685">            <span class="n">ttl_seconds</span><span class="o">=</span><span class="n">ttl_seconds</span><span class="p">,</span>
+</span><span data-line="1686">            <span class="n">serialization</span><span class="o">=</span><span class="n">serialization</span><span class="p">,</span>  <span class="c1"># This was missing - use the passed serialization</span>
+</span><span data-line="1687">        <span class="p">)</span>
+</span><span data-line="1688">
+</span><span data-line="1689">    <span class="n">backend_given</span> <span class="o">=</span> <span class="n">backend</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span data-line="1690">    <span class="k">if</span> <span class="ow">not</span> <span class="n">backend_given</span><span class="p">:</span>
+</span><span data-line="1691">        <span class="n">backend</span> <span class="o">=</span> <span class="n">ProcessBackend</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="n">middleware</span><span class="o">=</span><span class="n">middleware</span><span class="p">)</span>
+</span><span data-line="1692">
+</span><span data-line="1693">    <span class="k">def</span><span class="w"> </span><span class="nf">_active_backend</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">ComputationBackend</span><span class="p">:</span>
+</span><span data-line="1694"><span class="w">        </span><span class="sd">"""Looked up per call, so that a factory set later</span>
+</span><span data-line="1695"><span class="sd">        (:func:`au.testing.mock_async`) also reaches functions decorated</span>
+</span><span data-line="1696"><span class="sd">        before, at import time."""</span>
+</span><span data-line="1697">        <span class="k">if</span> <span class="n">backend_given</span> <span class="ow">or</span> <span class="n">_backend_factory</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1698">            <span class="k">return</span> <span class="n">backend</span>
+</span><span data-line="1699">        <span class="n">built</span> <span class="o">=</span> <span class="n">_backend_factory</span><span class="p">(</span><span class="n">store</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="n">middleware</span> <span class="ow">or</span> <span class="p">[]))</span>
+</span><span data-line="1700">        <span class="n">runs</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">built</span><span class="p">,</span> <span class="s2">"middleware"</span><span class="p">,</span> <span class="p">())</span>
+</span><span data-line="1701">        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">mw</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">runs</span> <span class="k">for</span> <span class="n">mw</span> <span class="ow">in</span> <span class="n">middleware</span> <span class="ow">or</span> <span class="p">[]):</span>
+</span><span data-line="1702">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>  <span class="c1"># once per call site, not once per call</span>
+</span><span data-line="1703">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">built</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> replaces the default backend: "</span>
+</span><span data-line="1704">                <span class="s2">"the middleware given to async_compute does not run"</span><span class="p">,</span>
+</span><span data-line="1705">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+</span><span data-line="1706">            <span class="p">)</span>
+</span><span data-line="1707">        <span class="k">return</span> <span class="n">built</span>
+</span><span data-line="1708">
+</span><span data-line="1709">    <span class="k">def</span><span class="w"> </span><span class="nf">decorator</span><span class="p">(</span><span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">T</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[</span><span class="o">...</span><span class="p">,</span> <span class="n">ComputationHandle</span><span class="p">[</span><span class="n">T</span><span class="p">]]:</span>
+</span><span data-line="1710">        <span class="nd">@wraps</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
+</span><span data-line="1711">        <span class="k">def</span><span class="w"> </span><span class="nf">wrapper</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ComputationHandle</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
+</span><span data-line="1712">            <span class="n">key</span> <span class="o">=</span> <span class="n">store</span><span class="o">.</span><span class="n">create_key</span><span class="p">()</span>
+</span><span data-line="1713">            <span class="n">active</span> <span class="o">=</span> <span class="n">_active_backend</span><span class="p">()</span>
+</span><span data-line="1714">            <span class="n">active</span><span class="o">.</span><span class="n">launch</span><span class="p">(</span><span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="p">)</span>
+</span><span data-line="1715">            <span class="k">return</span> <span class="n">ComputationHandle</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="p">,</span> <span class="n">active</span><span class="p">)</span>
 </span><span data-line="1716">
-</span><span data-line="1717">        <span class="k">return</span> <span class="n">wrapper</span>
-</span><span data-line="1718">
-</span><span data-line="1719">    <span class="k">return</span> <span class="n">decorator</span></div>
-
-</span><span data-line="1720">
+</span><span data-line="1717">        <span class="c1"># Attach utility methods</span>
+</span><span data-line="1718">        <span class="n">wrapper</span><span class="o">.</span><span class="n">cleanup_expired</span> <span class="o">=</span> <span class="k">lambda</span><span class="p">:</span> <span class="n">store</span><span class="o">.</span><span class="n">cleanup_expired</span><span class="p">()</span>
+</span><span data-line="1719">        <span class="n">wrapper</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="n">store</span>
+</span><span data-line="1720">        <span class="n">wrapper</span><span class="o">.</span><span class="n">backend</span> <span class="o">=</span> <span class="n">backend</span>  <span class="c1"># as decorated; a call may use _backend_factory</span>
 </span><span data-line="1721">
-</span><span data-line="1722"><span class="c1"># Example implementations for other backends</span>
+</span><span data-line="1722">        <span class="k">return</span> <span class="n">wrapper</span>
+</span><span data-line="1723">
+</span><span data-line="1724">    <span class="k">return</span> <span class="n">decorator</span></div>
+
+</span><span data-line="1725">
+</span><span data-line="1726">
+</span><span data-line="1727"><span class="c1"># Example implementations for other backends</span>
 <div class="viewcode-block" id="ThreadBackend">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ThreadBackend">[docs]</a>
-</span><span data-line="1723"><span class="k">class</span><span class="w"> </span><span class="nc">ThreadBackend</span><span class="p">(</span><span class="n">ComputationBackend</span><span class="p">):</span>
-</span><span data-line="1724"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="1725"><span class="sd">    Execute computations in separate threads (good for I/O-bound tasks).</span>
-</span><span data-line="1726">
-</span><span data-line="1727"><span class="sd">    &gt;&gt;&gt; import threading</span>
-</span><span data-line="1728"><span class="sd">    &gt;&gt;&gt; store = FileSystemStore("/tmp/thread_computations")</span>
-</span><span data-line="1729"><span class="sd">    &gt;&gt;&gt; backend = ThreadBackend(store)</span>
-</span><span data-line="1730"><span class="sd">    """</span>
+</span><span data-line="1728"><span class="k">class</span><span class="w"> </span><span class="nc">ThreadBackend</span><span class="p">(</span><span class="n">ComputationBackend</span><span class="p">):</span>
+</span><span data-line="1729"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="1730"><span class="sd">    Execute computations in separate threads (good for I/O-bound tasks).</span>
 </span><span data-line="1731">
-</span><span data-line="1732">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="1733">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="1734">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1735">        <span class="n">middleware</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1736">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1737"><span class="w">        </span><span class="sd">"""Create the object; the arguments are described in the class docstring."""</span>
-</span><span data-line="1738">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">middleware</span><span class="p">)</span>
-</span><span data-line="1739">        <span class="bp">self</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="n">store</span>
-</span><span data-line="1740">
+</span><span data-line="1732"><span class="sd">    &gt;&gt;&gt; import threading</span>
+</span><span data-line="1733"><span class="sd">    &gt;&gt;&gt; store = FileSystemStore("/tmp/thread_computations")</span>
+</span><span data-line="1734"><span class="sd">    &gt;&gt;&gt; backend = ThreadBackend(store)</span>
+</span><span data-line="1735"><span class="sd">    """</span>
+</span><span data-line="1736">
+</span><span data-line="1737">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="1738">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="1739">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1740">        <span class="n">middleware</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1741">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1742"><span class="w">        </span><span class="sd">"""Create the object; the arguments are described in the class docstring."""</span>
+</span><span data-line="1743">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">middleware</span><span class="p">)</span>
+</span><span data-line="1744">        <span class="bp">self</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="n">store</span>
+</span><span data-line="1745">
 <div class="viewcode-block" id="ThreadBackend.launch">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.ThreadBackend.launch">[docs]</a>
-</span><span data-line="1741">    <span class="k">def</span><span class="w"> </span><span class="nf">launch</span><span class="p">(</span>
-</span><span data-line="1742">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="1743">        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
-</span><span data-line="1744">        <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
-</span><span data-line="1745">        <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
-</span><span data-line="1746">        <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="1747">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1748">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1749"><span class="w">        </span><span class="sd">"""Launch computation in a new thread."""</span>
-</span><span data-line="1750">        <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
-</span><span data-line="1751">
-</span><span data-line="1752">        <span class="n">store</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_store</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
-</span><span data-line="1753">
-</span><span data-line="1754">        <span class="k">def</span><span class="w"> </span><span class="nf">_worker</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1755">            <span class="n">compute_and_record</span><span class="p">(</span>
-</span><span data-line="1756">                <span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">middleware</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">middleware</span>
-</span><span data-line="1757">            <span class="p">)</span>
+</span><span data-line="1746">    <span class="k">def</span><span class="w"> </span><span class="nf">launch</span><span class="p">(</span>
+</span><span data-line="1747">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="1748">        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+</span><span data-line="1749">        <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
+</span><span data-line="1750">        <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+</span><span data-line="1751">        <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="1752">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1753">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1754"><span class="w">        </span><span class="sd">"""Launch computation in a new thread."""</span>
+</span><span data-line="1755">        <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
+</span><span data-line="1756">
+</span><span data-line="1757">        <span class="n">store</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resolve_store</span><span class="p">(</span><span class="n">store</span><span class="p">)</span>
 </span><span data-line="1758">
-</span><span data-line="1759">        <span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_worker</span><span class="p">)</span>
-</span><span data-line="1760">        <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
+</span><span data-line="1759">        <span class="k">def</span><span class="w"> </span><span class="nf">_worker</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1760">            <span class="n">compute_and_record</span><span class="p">(</span>
+</span><span data-line="1761">                <span class="n">func</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">kwargs</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="n">key</span><span class="p">,</span> <span class="n">store</span><span class="o">=</span><span class="n">store</span><span class="p">,</span> <span class="n">middleware</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">middleware</span>
+</span><span data-line="1762">            <span class="p">)</span>
+</span><span data-line="1763">
+</span><span data-line="1764">        <span class="n">thread</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Thread</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">_worker</span><span class="p">)</span>
+</span><span data-line="1765">        <span class="n">thread</span><span class="o">.</span><span class="n">start</span><span class="p">()</span></div>
 </div>
 
-</span><span data-line="1761">
-</span><span data-line="1762">
+</span><span data-line="1766">
+</span><span data-line="1767">
 <div class="viewcode-block" id="RemoteAPIBackend">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.RemoteAPIBackend">[docs]</a>
-</span><span data-line="1763"><span class="k">class</span><span class="w"> </span><span class="nc">RemoteAPIBackend</span><span class="p">(</span><span class="n">ComputationBackend</span><span class="p">):</span>
-</span><span data-line="1764"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="1765"><span class="sd">    Example backend for remote computation services.</span>
-</span><span data-line="1766">
-</span><span data-line="1767"><span class="sd">    This integrates with external APIs that have their own</span>
-</span><span data-line="1768"><span class="sd">    job tracking mechanisms.</span>
-</span><span data-line="1769"><span class="sd">    """</span>
-</span><span data-line="1770">
-</span><span data-line="1771">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span data-line="1772">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="1773">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span><span class="p">,</span>
-</span><span data-line="1774">        <span class="o">*</span><span class="p">,</span>
-</span><span data-line="1775">        <span class="n">api_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="1776">        <span class="n">api_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
-</span><span data-line="1777">        <span class="n">middleware</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1778">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1779"><span class="w">        </span><span class="sd">"""Create the object; the arguments are described in the class docstring."""</span>
-</span><span data-line="1780">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">middleware</span><span class="p">)</span>
-</span><span data-line="1781">        <span class="bp">self</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="n">store</span>
-</span><span data-line="1782">        <span class="bp">self</span><span class="o">.</span><span class="n">api_url</span> <span class="o">=</span> <span class="n">api_url</span>
-</span><span data-line="1783">        <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span> <span class="o">=</span> <span class="n">api_key</span>
-</span><span data-line="1784">
+</span><span data-line="1768"><span class="k">class</span><span class="w"> </span><span class="nc">RemoteAPIBackend</span><span class="p">(</span><span class="n">ComputationBackend</span><span class="p">):</span>
+</span><span data-line="1769"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="1770"><span class="sd">    Example backend for remote computation services.</span>
+</span><span data-line="1771">
+</span><span data-line="1772"><span class="sd">    This integrates with external APIs that have their own</span>
+</span><span data-line="1773"><span class="sd">    job tracking mechanisms.</span>
+</span><span data-line="1774"><span class="sd">    """</span>
+</span><span data-line="1775">
+</span><span data-line="1776">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span data-line="1777">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="1778">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span><span class="p">,</span>
+</span><span data-line="1779">        <span class="o">*</span><span class="p">,</span>
+</span><span data-line="1780">        <span class="n">api_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="1781">        <span class="n">api_key</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">,</span>
+</span><span data-line="1782">        <span class="n">middleware</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Middleware</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1783">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1784"><span class="w">        </span><span class="sd">"""Create the object; the arguments are described in the class docstring."""</span>
+</span><span data-line="1785">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">middleware</span><span class="p">)</span>
+</span><span data-line="1786">        <span class="bp">self</span><span class="o">.</span><span class="n">store</span> <span class="o">=</span> <span class="n">store</span>
+</span><span data-line="1787">        <span class="bp">self</span><span class="o">.</span><span class="n">api_url</span> <span class="o">=</span> <span class="n">api_url</span>
+</span><span data-line="1788">        <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span> <span class="o">=</span> <span class="n">api_key</span>
+</span><span data-line="1789">
 <div class="viewcode-block" id="RemoteAPIBackend.launch">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.RemoteAPIBackend.launch">[docs]</a>
-</span><span data-line="1785">    <span class="k">def</span><span class="w"> </span><span class="nf">launch</span><span class="p">(</span>
-</span><span data-line="1786">        <span class="bp">self</span><span class="p">,</span>
-</span><span data-line="1787">        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
-</span><span data-line="1788">        <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
-</span><span data-line="1789">        <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
-</span><span data-line="1790">        <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="1791">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="1792">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="1793"><span class="w">        </span><span class="sd">"""</span>
-</span><span data-line="1794"><span class="sd">        Launch computation via remote API.</span>
-</span><span data-line="1795">
-</span><span data-line="1796"><span class="sd">        In a real implementation, this would:</span>
-</span><span data-line="1797"><span class="sd">        1. Serialize the function and arguments</span>
-</span><span data-line="1798"><span class="sd">        2. Submit to the remote API</span>
-</span><span data-line="1799"><span class="sd">        3. Poll for status updates</span>
-</span><span data-line="1800"><span class="sd">        4. Store results when complete</span>
-</span><span data-line="1801"><span class="sd">        """</span>
-</span><span data-line="1802">        <span class="c1"># This is a skeleton - actual implementation would depend on the API</span>
-</span><span data-line="1803">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Implement based on your specific API"</span><span class="p">)</span></div>
+</span><span data-line="1790">    <span class="k">def</span><span class="w"> </span><span class="nf">launch</span><span class="p">(</span>
+</span><span data-line="1791">        <span class="bp">self</span><span class="p">,</span>
+</span><span data-line="1792">        <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">,</span>
+</span><span data-line="1793">        <span class="n">args</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">,</span>
+</span><span data-line="1794">        <span class="n">kwargs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
+</span><span data-line="1795">        <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="1796">        <span class="n">store</span><span class="p">:</span> <span class="n">ComputationStore</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="1797">    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="1798"><span class="w">        </span><span class="sd">"""</span>
+</span><span data-line="1799"><span class="sd">        Launch computation via remote API.</span>
+</span><span data-line="1800">
+</span><span data-line="1801"><span class="sd">        In a real implementation, this would:</span>
+</span><span data-line="1802"><span class="sd">        1. Serialize the function and arguments</span>
+</span><span data-line="1803"><span class="sd">        2. Submit to the remote API</span>
+</span><span data-line="1804"><span class="sd">        3. Poll for status updates</span>
+</span><span data-line="1805"><span class="sd">        4. Store results when complete</span>
+</span><span data-line="1806"><span class="sd">        """</span>
+</span><span data-line="1807">        <span class="c1"># This is a skeleton - actual implementation would depend on the API</span>
+</span><span data-line="1808">        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">(</span><span class="s2">"Implement based on your specific API"</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="1804">
-</span><span data-line="1805">
-</span><span data-line="1806"><span class="c1"># Context manager for temporary async computations</span>
+</span><span data-line="1809">
+</span><span data-line="1810">
+</span><span data-line="1811"><span class="c1"># Context manager for temporary async computations</span>
 <div class="viewcode-block" id="temporary_async_compute">
 <a class="viewcode-back" href="../../_autosummary/au.base.html#au.temporary_async_compute">[docs]</a>
-</span><span data-line="1807"><span class="nd">@contextmanager</span>
-</span><span data-line="1808"><span class="k">def</span><span class="w"> </span><span class="nf">temporary_async_compute</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-</span><span data-line="1809"><span class="w">    </span><span class="sd">"""</span>
-</span><span data-line="1810"><span class="sd">    Context manager for temporary async computations with automatic cleanup.</span>
-</span><span data-line="1811">
-</span><span data-line="1812"><span class="sd">    Example:</span>
-</span><span data-line="1813"><span class="sd">        &gt;&gt;&gt; with temporary_async_compute(ttl_seconds=60) as async_func:</span>
-</span><span data-line="1814"><span class="sd">        ...     @async_func</span>
-</span><span data-line="1815"><span class="sd">        ...     def compute(x):</span>
-</span><span data-line="1816"><span class="sd">        ...         return x * 2</span>
-</span><span data-line="1817"><span class="sd">        ...     handle = compute(5)</span>
-</span><span data-line="1818"><span class="sd">        ...     result = handle.get_result(timeout=5)</span>
-</span><span data-line="1819"><span class="sd">    """</span>
-</span><span data-line="1820">    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-</span><span data-line="1821">    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-</span><span data-line="1822">
-</span><span data-line="1823">    <span class="n">temp_dir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
-</span><span data-line="1824">    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"base_path"</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
-</span><span data-line="1825">
-</span><span data-line="1826">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1827">        <span class="k">yield</span> <span class="n">async_compute</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
-</span><span data-line="1828">    <span class="k">finally</span><span class="p">:</span>
-</span><span data-line="1829">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
-
+</span><span data-line="1812"><span class="nd">@contextmanager</span>
+</span><span data-line="1813"><span class="k">def</span><span class="w"> </span><span class="nf">temporary_async_compute</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+</span><span data-line="1814"><span class="w">    </span><span class="sd">"""</span>
+</span><span data-line="1815"><span class="sd">    Context manager for temporary async computations with automatic cleanup.</span>
+</span><span data-line="1816">
+</span><span data-line="1817"><span class="sd">    Example:</span>
+</span><span data-line="1818"><span class="sd">        &gt;&gt;&gt; with temporary_async_compute(ttl_seconds=60) as async_func:</span>
+</span><span data-line="1819"><span class="sd">        ...     @async_func</span>
+</span><span data-line="1820"><span class="sd">        ...     def compute(x):</span>
+</span><span data-line="1821"><span class="sd">        ...         return x * 2</span>
+</span><span data-line="1822"><span class="sd">        ...     handle = compute(5)</span>
+</span><span data-line="1823"><span class="sd">        ...     result = handle.get_result(timeout=5)</span>
+</span><span data-line="1824"><span class="sd">    """</span>
+</span><span data-line="1825">    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+</span><span data-line="1826">    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+</span><span data-line="1827">
+</span><span data-line="1828">    <span class="n">temp_dir</span> <span class="o">=</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">mkdtemp</span><span class="p">()</span>
+</span><span data-line="1829">    <span class="n">kwargs</span><span class="p">[</span><span class="s2">"base_path"</span><span class="p">]</span> <span class="o">=</span> <span class="n">temp_dir</span>
 </span><span data-line="1830">
-</span><span data-line="1831">
-</span><span data-line="1832"><span class="c1"># Example usage patterns</span>
-</span><span data-line="1833"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-</span><span data-line="1834">    <span class="c1"># Configure logging</span>
-</span><span data-line="1835">    <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+</span><span data-line="1831">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1832">        <span class="k">yield</span> <span class="n">async_compute</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</span><span data-line="1833">    <span class="k">finally</span><span class="p">:</span>
+</span><span data-line="1834">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">,</span> <span class="n">ignore_errors</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span></div>
+
+</span><span data-line="1835">
 </span><span data-line="1836">
-</span><span data-line="1837">    <span class="c1"># Clean up any old files first</span>
-</span><span data-line="1838">    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
-</span><span data-line="1839">    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-</span><span data-line="1840">
-</span><span data-line="1841">    <span class="n">base_dir</span> <span class="o">=</span> <span class="s2">"/tmp/computations_clean"</span>
-</span><span data-line="1842">    <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">base_dir</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span data-line="1843">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">base_dir</span><span class="p">)</span>
-</span><span data-line="1844">
-</span><span data-line="1845">    <span class="c1"># Create middleware</span>
-</span><span data-line="1846">    <span class="n">logging_mw</span> <span class="o">=</span> <span class="n">LoggingMiddleware</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
-</span><span data-line="1847">    <span class="n">metrics_mw</span> <span class="o">=</span> <span class="n">MetricsMiddleware</span><span class="p">()</span>
-</span><span data-line="1848">
-</span><span data-line="1849">    <span class="c1"># Example with middleware and TTL</span>
-</span><span data-line="1850">    <span class="nd">@async_compute</span><span class="p">(</span>
-</span><span data-line="1851">        <span class="n">base_path</span><span class="o">=</span><span class="n">base_dir</span><span class="p">,</span>
-</span><span data-line="1852">        <span class="n">ttl_seconds</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>  <span class="c1"># 5 minutes</span>
-</span><span data-line="1853">        <span class="n">middleware</span><span class="o">=</span><span class="p">[</span><span class="n">logging_mw</span><span class="p">,</span> <span class="n">metrics_mw</span><span class="p">],</span>
-</span><span data-line="1854">        <span class="n">serialization</span><span class="o">=</span><span class="n">SerializationFormat</span><span class="o">.</span><span class="n">PICKLE</span><span class="p">,</span>  <span class="c1"># For complex objects</span>
-</span><span data-line="1855">    <span class="p">)</span>
-</span><span data-line="1856">    <span class="k">def</span><span class="w"> </span><span class="nf">expensive_calculation</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="1857"><span class="w">        </span><span class="sd">"""Calculate factorial with metadata."""</span>
-</span><span data-line="1858">        <span class="n">result</span> <span class="o">=</span> <span class="mi">1</span>
-</span><span data-line="1859">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
-</span><span data-line="1860">            <span class="n">result</span> <span class="o">*=</span> <span class="n">i</span>
-</span><span data-line="1861">            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># Simulate slow computation</span>
-</span><span data-line="1862">
-</span><span data-line="1863">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="1864">            <span class="s2">"factorial"</span><span class="p">:</span> <span class="n">result</span><span class="p">,</span>
-</span><span data-line="1865">            <span class="s2">"input"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
-</span><span data-line="1866">            <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
-</span><span data-line="1867">        <span class="p">}</span>
-</span><span data-line="1868">
-</span><span data-line="1869">    <span class="c1"># Launch computation</span>
-</span><span data-line="1870">    <span class="n">handle</span> <span class="o">=</span> <span class="n">expensive_calculation</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
-</span><span data-line="1871">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Computation launched with key: </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="1872">
-</span><span data-line="1873">    <span class="c1"># Check status</span>
-</span><span data-line="1874">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Initial status: </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">get_status</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="1875">
-</span><span data-line="1876">    <span class="c1"># Wait for result</span>
-</span><span data-line="1877">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="1878">        <span class="n">result</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># Increased timeout</span>
-</span><span data-line="1879">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Result: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="1880">    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
-</span><span data-line="1881">        <span class="nb">print</span><span class="p">(</span><span class="s2">"Computation still running..."</span><span class="p">)</span>
-</span><span data-line="1882">
-</span><span data-line="1883">    <span class="c1"># Check metrics (note: metrics won't be shared between processes)</span>
-</span><span data-line="1884">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Main process metrics: </span><span class="si">{</span><span class="n">metrics_mw</span><span class="o">.</span><span class="n">get_stats</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="1885">
-</span><span data-line="1886">    <span class="c1"># Manual cleanup</span>
-</span><span data-line="1887">    <span class="n">cleaned</span> <span class="o">=</span> <span class="n">expensive_calculation</span><span class="o">.</span><span class="n">cleanup_expired</span><span class="p">()</span>
-</span><span data-line="1888">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cleaned up </span><span class="si">{</span><span class="n">cleaned</span><span class="si">}</span><span class="s2"> expired results"</span><span class="p">)</span>
+</span><span data-line="1837"><span class="c1"># Example usage patterns</span>
+</span><span data-line="1838"><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+</span><span data-line="1839">    <span class="c1"># Configure logging</span>
+</span><span data-line="1840">    <span class="n">logging</span><span class="o">.</span><span class="n">basicConfig</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+</span><span data-line="1841">
+</span><span data-line="1842">    <span class="c1"># Clean up any old files first</span>
+</span><span data-line="1843">    <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
+</span><span data-line="1844">    <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
+</span><span data-line="1845">
+</span><span data-line="1846">    <span class="n">base_dir</span> <span class="o">=</span> <span class="s2">"/tmp/computations_clean"</span>
+</span><span data-line="1847">    <span class="k">if</span> <span class="n">Path</span><span class="p">(</span><span class="n">base_dir</span><span class="p">)</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="1848">        <span class="n">shutil</span><span class="o">.</span><span class="n">rmtree</span><span class="p">(</span><span class="n">base_dir</span><span class="p">)</span>
+</span><span data-line="1849">
+</span><span data-line="1850">    <span class="c1"># Create middleware</span>
+</span><span data-line="1851">    <span class="n">logging_mw</span> <span class="o">=</span> <span class="n">LoggingMiddleware</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">INFO</span><span class="p">)</span>
+</span><span data-line="1852">    <span class="n">metrics_mw</span> <span class="o">=</span> <span class="n">MetricsMiddleware</span><span class="p">()</span>
+</span><span data-line="1853">
+</span><span data-line="1854">    <span class="c1"># Example with middleware and TTL</span>
+</span><span data-line="1855">    <span class="nd">@async_compute</span><span class="p">(</span>
+</span><span data-line="1856">        <span class="n">base_path</span><span class="o">=</span><span class="n">base_dir</span><span class="p">,</span>
+</span><span data-line="1857">        <span class="n">ttl_seconds</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span>  <span class="c1"># 5 minutes</span>
+</span><span data-line="1858">        <span class="n">middleware</span><span class="o">=</span><span class="p">[</span><span class="n">logging_mw</span><span class="p">,</span> <span class="n">metrics_mw</span><span class="p">],</span>
+</span><span data-line="1859">        <span class="n">serialization</span><span class="o">=</span><span class="n">SerializationFormat</span><span class="o">.</span><span class="n">PICKLE</span><span class="p">,</span>  <span class="c1"># For complex objects</span>
+</span><span data-line="1860">    <span class="p">)</span>
+</span><span data-line="1861">    <span class="k">def</span><span class="w"> </span><span class="nf">expensive_calculation</span><span class="p">(</span><span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="1862"><span class="w">        </span><span class="sd">"""Calculate factorial with metadata."""</span>
+</span><span data-line="1863">        <span class="n">result</span> <span class="o">=</span> <span class="mi">1</span>
+</span><span data-line="1864">        <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">n</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span>
+</span><span data-line="1865">            <span class="n">result</span> <span class="o">*=</span> <span class="n">i</span>
+</span><span data-line="1866">            <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># Simulate slow computation</span>
+</span><span data-line="1867">
+</span><span data-line="1868">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="1869">            <span class="s2">"factorial"</span><span class="p">:</span> <span class="n">result</span><span class="p">,</span>
+</span><span data-line="1870">            <span class="s2">"input"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
+</span><span data-line="1871">            <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
+</span><span data-line="1872">        <span class="p">}</span>
+</span><span data-line="1873">
+</span><span data-line="1874">    <span class="c1"># Launch computation</span>
+</span><span data-line="1875">    <span class="n">handle</span> <span class="o">=</span> <span class="n">expensive_calculation</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+</span><span data-line="1876">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Computation launched with key: </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="1877">
+</span><span data-line="1878">    <span class="c1"># Check status</span>
+</span><span data-line="1879">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Initial status: </span><span class="si">{</span><span class="n">handle</span><span class="o">.</span><span class="n">get_status</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="1880">
+</span><span data-line="1881">    <span class="c1"># Wait for result</span>
+</span><span data-line="1882">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="1883">        <span class="n">result</span> <span class="o">=</span> <span class="n">handle</span><span class="o">.</span><span class="n">get_result</span><span class="p">(</span><span class="n">timeout</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>  <span class="c1"># Increased timeout</span>
+</span><span data-line="1884">        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Result: </span><span class="si">{</span><span class="n">result</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="1885">    <span class="k">except</span> <span class="ne">TimeoutError</span><span class="p">:</span>
+</span><span data-line="1886">        <span class="nb">print</span><span class="p">(</span><span class="s2">"Computation still running..."</span><span class="p">)</span>
+</span><span data-line="1887">
+</span><span data-line="1888">    <span class="c1"># Check metrics (note: metrics won't be shared between processes)</span>
+</span><span data-line="1889">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Main process metrics: </span><span class="si">{</span><span class="n">metrics_mw</span><span class="o">.</span><span class="n">get_stats</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="1890">
+</span><span data-line="1891">    <span class="c1"># Manual cleanup</span>
+</span><span data-line="1892">    <span class="n">cleaned</span> <span class="o">=</span> <span class="n">expensive_calculation</span><span class="o">.</span><span class="n">cleanup_expired</span><span class="p">()</span>
+</span><span data-line="1893">    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cleaned up </span><span class="si">{</span><span class="n">cleaned</span><span class="si">}</span><span class="s2"> expired results"</span><span class="p">)</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -2220,7 +2225,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=785bba28"></script>
+      <script src="../../_static/documentation_options.js?v=dc233e31"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
