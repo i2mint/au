@@ -1,0 +1,46 @@
+{
+  "collection_duration_seconds": 1.2858517169952393,
+  "commit_message": "A task whose process was killed has failed; an error need not have a text\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>",
+  "commit_sha": "09b67e5154146968b35dd2eec0ff738eab0cf0a5",
+  "metrics": {
+    "coverage": {
+      "branch_coverage": 0.0,
+      "error": "No coverage file found",
+      "line_coverage": 0.0,
+      "statements_covered": 0,
+      "statements_total": 0
+    },
+    "umpyre_stats": {
+      "comment_lines": 247,
+      "comment_lines_ratio": 0.04319692200069954,
+      "docs_lines": 1278,
+      "empty_lines": 1037,
+      "empty_lines_ratio": 0.1813571178733823,
+      "files_analyzed": 15,
+      "function_lines": 4330,
+      "function_lines_ratio": 0.7572577824414131,
+      "mean_lines_per_function": 16.71814671814672,
+      "num_classes": 51,
+      "num_functions": 259,
+      "pypi_version": "0.1.25",
+      "total_lines": 5718
+    },
+    "wily": {
+      "cyclomatic_avg": 2.582450832072617,
+      "files_analyzed": 32,
+      "maintainability_index": 53.49721299739161,
+      "total_loc": 10394
+    },
+    "workflow_status": {
+      "last_run_status": "success",
+      "last_success_timestamp": "2026-12-24T08:27:24Z",
+      "recent_failure_count": 0,
+      "run_url": "https://github.com/i2mint/au/actions/runs/51545306767",
+      "total_runs_analyzed": 10
+    }
+  },
+  "python_version": "3.10",
+  "schema_version": "1.0",
+  "timestamp": "2026-12-24T08:31:47.983611Z",
+  "workflow_status": {}
+}
