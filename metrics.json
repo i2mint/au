@@ -1,5 +1,5 @@
 {
-  "collection_duration_seconds": 1.1595771312713623,
+  "collection_duration_seconds": 1.2054524421691895,
   "commit_message": "Validate store keys (#52)\n\nFileSystemStore checks that a key names a file of its folder. A key that does not\nraises an error that is both a ValueError and a KeyError.\n\nCo-authored-by: Claude Opus 5.6 <noreply@anthropic.com>",
   "commit_sha": "30fddb56afb39dd899321495f8426318a36a4209",
   "metrics": {
@@ -41,6 +41,6 @@
   },
   "python_version": "3.10",
   "schema_version": "1.0",
-  "timestamp": "2026-12-24T08:20:34.110003Z",
+  "timestamp": "2026-12-24T08:20:38.291407Z",
   "workflow_status": {}
 }
