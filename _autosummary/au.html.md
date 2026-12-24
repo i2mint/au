@@ -321,6 +321,9 @@ Bases: [`ComputationStore`](au.base.html.md#au.base.ComputationStore)
 
 Store computation results in the filesystem with automatic cleanup.
 
+A key, followed by `suffix`, is the name of its file: one that cannot be a file
+name (with a `/`, say) is refused with a `ValueError` that is a `KeyError` too.
+
 ```pycon
 >>> import tempfile
 >>> with tempfile.TemporaryDirectory() as tmpdir:

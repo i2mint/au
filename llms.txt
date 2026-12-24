@@ -18,7 +18,7 @@
 - [au.retry](_autosummary/au.retry.html.md): Retry policies and error handling for AU.
 - [au.testing](_autosummary/au.testing.html.md): Testing utilities for AU.
 - [au.workflow](_autosummary/au.workflow.html.md): Workflow and task dependency management for AU.
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 08:16 UTC from commit 6a07de8 on branch master, for au 0....
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 08:21 UTC from commit 71a79fe on branch master, for au 0....
 
 ## Optional
 

@@ -1,4 +1,4 @@
-> built 2026-12-24 08:16 UTC from 6a07de8 (master) · au 0.1.25. Details: build_info.json
+> built 2026-12-24 08:21 UTC from 71a79fe (master) · au 0.1.26. Details: build_info.json
 
 # index.html.md
 
@@ -918,6 +918,9 @@ True
 Bases: [`ComputationStore`](_autosummary/au.base.html.md#au.base.ComputationStore)
 
 Store computation results in the filesystem with automatic cleanup.
+
+A key, followed by `suffix`, is the name of its file: one that cannot be a file
+name (with a `/`, say) is refused with a `ValueError` that is a `KeyError` too.
 
 ```pycon
 >>> import tempfile
@@ -3078,6 +3081,9 @@ Bases: [`ComputationStore`](_autosummary/au.base.html.md#au.base.ComputationStor
 
 Store computation results in the filesystem with automatic cleanup.
 
+A key, followed by `suffix`, is the name of its file: one that cannot be a file
+name (with a `/`, say) is refused with a `ValueError` that is a `KeyError` too.
+
 ```pycon
 >>> import tempfile
 >>> with tempfile.TemporaryDirectory() as tmpdir:
@@ -4737,18 +4743,20 @@ require integration with the async_compute decorator.
 
 # About this build
 
-This documentation was built on **2026-12-24 08:16 UTC** from commit 6a07de8 on branch master, for **au 0.1.25** (from pyproject.toml).
+This documentation was built on **2026-12-24 08:21 UTC** from commit 71a79fe on branch master, for **au 0.1.26** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.1.26) is ahead of the latest release on PyPI (0.1.25): these docs describe unreleased code.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6a07de879045743066fdf5d899ebe1354088d2b2 |
+| Commit              | 71a79fe7608560bfac33e62b6163744347fcc4de |
 | Branch              | master                                   |
-| Tags at this commit | 0.1.25                                   |
+| Tags at this commit | 0.1.26                                   |
 | Working tree        | clean                                    |
 | Remote              | https://github.com/i2mint/au             |
 
@@ -4757,9 +4765,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | i2mint/au                                                                     |
-| Run          | 51543389399                                                                   |
+| Run          | 51544189054                                                                   |
 | Ref          | refs/heads/master                                                             |
-| Event commit | 40d6e6588b3668210d4f9b576f07ad2713f3a2db (in the history of the built commit) |
+| Event commit | 30fddb56afb39dd899321495f8426318a36a4209 (in the history of the built commit) |
 
 ## Tools
 
@@ -4784,13 +4792,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.1.25, the same as the documented version.
+Latest release: 0.1.25, older than the documented version (0.1.26).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/i2mint/au && cd au
-git checkout 6a07de879045743066fdf5d899ebe1354088d2b2
+git checkout 71a79fe7608560bfac33e62b6163744347fcc4de
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
